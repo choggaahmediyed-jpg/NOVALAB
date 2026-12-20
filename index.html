@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبر الدواء الافتراضي</title>
+<meta name="theme-color" content="#0e7c7b">
+<style>
+:root{--bg:#f6f1e8;--card:#fffdf8;--tx:#12303b;--mu:#5d7480;--ac:#e4572e;--ac2:#1f7a8c;--bd:#e0d6c4;--bf:#efe4d0;--bs:#cdbd9f;--ok:#1f9d55;--no:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1a22;--card:#12303b;--tx:#eaf3f6;--mu:#9fb7c2;--ac:#ff7a4d;--ac2:#4cc2d6;--bd:#25485a;--bf:#1b3a47;--bs:#2f5666}}
+:root[data-theme="dark"]{--bg:#0c1a22;--card:#12303b;--tx:#eaf3f6;--mu:#9fb7c2;--ac:#ff7a4d;--ac2:#4cc2d6;--bd:#25485a;--bf:#1b3a47;--bs:#2f5666}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.7}
+[hidden]{display:none!important}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+header{padding:16px 14px 6px;max-width:1100px;margin:0 auto}
+h1{margin:0;font-size:1.5rem}h1 span{color:var(--ac)}
+.sub{color:var(--mu);margin:2px 0 0;font-size:.95rem}
+#warn{max-width:1100px;margin:8px auto 0;padding:8px 14px;border:1px dashed var(--ac);border-radius:12px;font-size:.88rem;background:var(--card)}
+nav{display:flex;gap:8px;max-width:1100px;margin:12px auto 0;padding:0 14px}
+nav button{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:8px 18px;min-height:44px}
+nav button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+main{max-width:1100px;margin:12px auto;padding:0 14px}
+.grid{display:grid;grid-template-columns:minmax(250px,360px) 1fr;gap:14px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:1.1rem}
+#bd{width:100%;height:auto;max-height:68vh;display:block}
+.drag{cursor:grab;touch-action:none;transition:opacity .2s}
+.drag:active{cursor:grabbing}
+.anatomy-switch{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 12px}
+.anatomy-switch button{font-size:.82rem;padding:7px 10px}
+.anatomy-switch button[aria-pressed=true]{background:var(--ac2);border-color:var(--ac2);color:#fff}
+.muscle{fill:#b95757;stroke:#e59a8f;stroke-width:1.5;stroke-linejoin:round;cursor:pointer;transition:filter .15s,fill .15s}
+.muscle:nth-child(even){fill:#a94850}
+.muscle:hover{fill:#e07870;filter:drop-shadow(0 0 4px rgba(224,120,112,.65))}
+.muscle-layer{pointer-events:auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills button,.seg button{border:1px solid var(--bd);background:var(--bg);border-radius:999px;padding:6px 14px;min-height:40px}
+.pills button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ac2);border-color:var(--ac2);color:#fff;font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--ac)}
+.btn{border:0;background:var(--ac);color:#fff;font-weight:700;border-radius:12px;padding:8px 16px;min-height:44px}
+.btn.alt{background:none;border:1px solid var(--bd);color:var(--tx);font-weight:400}
+canvas{width:100%;height:220px;display:block}
+.meter{height:14px;border-radius:7px;background:var(--bd);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .15s,background .15s}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.92rem}
+.kv b{color:var(--ac2)}
+#sel{min-height:2.2em;font-size:.9rem;color:var(--mu)}
+#mol{position:relative;height:300px;min-height:300px;border:2px dashed var(--bd);border-radius:14px;touch-action:none;overflow:auto;background:var(--bg)}
+.mol-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.mol-links line{stroke:#56636b;stroke-width:3.5;stroke-linecap:round}
+.mol-links line::after{content:''}
+/* Skeletal chemical formula fragment cards */
+.chip{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 6px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font-size:.78rem;cursor:grab;touch-action:none;user-select:none;box-shadow:0 3px 10px rgba(0,0,0,.12);min-width:150px}
+.chip .mol-svg{width:142px;height:96px;display:block;overflow:visible}
+.chip .frag-name{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.chip small{opacity:.8;direction:ltr}
+.chip button{position:absolute;top:3px;inset-inline-end:3px;border:0;background:var(--no);color:#fff;border-radius:50%;width:20px;height:20px;padding:0;line-height:1;z-index:2}
+.bond{stroke:#75838b;stroke-width:4;stroke-linecap:round}
+.bond.thin{stroke-width:2}
+.atom{stroke:rgba(20,35,45,.55);stroke-width:1.2}
+.atom-label{font:700 10px Arial,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+
+.chip button{border:0;background:rgba(0,0,0,.25);color:#fff;border-radius:50%;width:22px;height:22px;padding:0;line-height:1}
+#pal{display:flex;gap:6px;flex-wrap:wrap}
+#pal button{border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:6px 10px;min-height:40px;font-size:.88rem}
+#pal button small{color:var(--mu);direction:ltr;display:inline-block}
+.natural-title{flex-basis:100%;margin:10px 0 2px;color:var(--ac2);font-size:.95rem;font-weight:700}
+.natural-chip{min-width:190px;max-width:220px;padding:8px}
+.natural-chip img{width:180px;height:132px;object-fit:contain;background:#fff;border-radius:8px}
+.natural-chip .frag-name{white-space:normal;text-align:center;display:block}
+.natural-chip .natural-note{font-size:.7rem;color:var(--mu);text-align:center;line-height:1.4}
+.natural-chip a{font-size:.72rem;color:var(--ac2);text-decoration:underline}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.res div{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;font-size:.9rem}
+.res .ok{border-color:var(--ok)}.res .no{border-color:var(--no)}
+.res b{display:block;font-size:1.2rem}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.lc{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px}
+.lc h3{margin:0 0 2px;font-size:1.05rem}.lc h3 small{color:var(--mu);font-weight:400;direction:ltr;display:inline-block}
+.lc .tag{color:var(--ac2);font-size:.85rem;margin-bottom:6px}.lc p{margin:4px 0;font-size:.92rem}
+footer{max-width:1100px;margin:0 auto;padding:8px 14px 28px;color:var(--mu);font-size:.82rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== NOVA LAB UI refresh: presentation-only overrides ===== */
+:root{
+  --bg:#07131f;
+  --card:#0e2030;
+  --tx:#eaf4fa;
+  --mu:#9bb2c3;
+  --ac:#32c5b5;
+  --ac2:#62a9ff;
+  --bd:#203b50;
+  --bf:#142b3c;
+  --bs:#31536a;
+  --ok:#39c98a;
+  --no:#ff6b78;
+  color-scheme:dark;
+}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(50,197,181,.13),transparent 34rem),
+    radial-gradient(ellipse at 95% 12%,rgba(98,169,255,.12),transparent 30rem),
+    linear-gradient(145deg,#07131f 0%,#091a29 48%,#07131f 100%);
+  color:var(--tx);
+  letter-spacing:.01em;
+}
+header{
+  max-width:1240px;
+  padding:30px 22px 16px;
+  position:relative;
+}
+header:after{
+  content:"VIRTUAL PHARMACOLOGY LAB  •  EDUCATIONAL SIMULATION";
+  display:block;
+  width:max-content;
+  max-width:100%;
+  margin-top:12px;
+  padding:5px 11px;
+  border:1px solid rgba(50,197,181,.25);
+  border-radius:999px;
+  color:#8de4da;
+  background:rgba(50,197,181,.07);
+  font:600 .68rem/1.5 Arial,sans-serif;
+  letter-spacing:.12em;
+  direction:ltr;
+}
+h1{font-size:clamp(1.55rem,3vw,2.25rem);letter-spacing:-.03em}
+h1 span{color:#55d8ca}
+.sub{color:var(--mu)}
+#warn{
+  max-width:1200px;
+  margin:8px auto 14px;
+  padding:12px 16px;
+  border:1px solid rgba(255,190,92,.32);
+  border-inline-start:4px solid #f0b85d;
+  border-radius:14px;
+  background:linear-gradient(100deg,rgba(240,184,93,.10),rgba(14,32,48,.92));
+  color:#f4d7a2;
+  box-shadow:0 8px 26px rgba(0,0,0,.12);
+}
+nav{
+  flex-wrap:wrap;
+  max-width:1200px;
+  padding:8px 14px 12px;
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:rgba(7,19,31,.82);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(49,83,106,.42);
+}
+nav button{
+  border:1px solid var(--bd);
+  background:rgba(14,32,48,.9);
+  color:var(--mu);
+  border-radius:12px;
+  padding:10px 18px;
+  min-height:46px;
+  font-weight:700;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease;
+}
+nav button:hover{transform:translateY(-1px);border-color:var(--ac)}
+nav button[aria-pressed=true]{
+  background:linear-gradient(135deg,#168f8b,#236da5);
+  border-color:transparent;
+  color:white;
+  box-shadow:0 7px 20px rgba(35,145,159,.24);
+}
+main{max-width:1200px;margin:20px auto 28px;padding:0 18px}
+.grid{grid-template-columns:minmax(270px,390px) minmax(0,1fr);gap:18px;align-items:start}
+.card,.lc{
+  background:linear-gradient(155deg,rgba(17,39,57,.98),rgba(11,29,44,.98));
+  border:1px solid rgba(49,83,106,.72);
+  border-radius:20px;
+  padding:19px;
+  margin-bottom:16px;
+  box-shadow:0 14px 36px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.card h2{font-size:1.12rem;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.card h2:before{
+  content:"";
+  width:4px;height:20px;border-radius:5px;
+  background:linear-gradient(var(--ac),var(--ac2));
+  display:inline-block;
+}
+#bd{
+  max-height:650px;
+  padding:10px;
+  border:1px solid rgba(49,83,106,.45);
+  border-radius:16px;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(50,197,181,.09),transparent 60%),
+    rgba(5,17,28,.45);
+}
+#sel{
+  margin:12px 0;
+  padding:11px 13px;
+  border:1px solid var(--bd);
+  border-radius:12px;
+  background:rgba(5,17,28,.48);
+  color:#b9d1df;
+}
+.pills,.seg{gap:8px}
+.pills button,.seg button,#pal button{
+  border:1px solid var(--bd);
+  background:#0a1b2a;
+  color:#c6d8e4;
+  border-radius:11px;
+  padding:8px 13px;
+  min-height:42px;
+  transition:all .16s ease;
+}
+.pills button:hover,.seg button:hover,#pal button:hover{
+  border-color:var(--ac);
+  transform:translateY(-1px);
+  background:#122c3e;
+}
+.pills button[aria-pressed=true],.seg button[aria-pressed=true]{
+  background:linear-gradient(135deg,#168f8b,#236da5);
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 5px 14px rgba(35,145,159,.18);
+}
+.row{gap:10px;margin:12px 0}
+.btn{
+  border:1px solid transparent;
+  background:linear-gradient(135deg,#16a99d,#247fc0);
+  color:white;
+  font-weight:700;
+  border-radius:12px;
+  padding:10px 17px;
+  min-height:44px;
+  box-shadow:0 6px 16px rgba(25,151,159,.17);
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 9px 20px rgba(25,151,159,.25)}
+.btn.alt{background:#10283a;border:1px solid var(--bd);color:#c8dbe6;box-shadow:none}
+input[type=range]{accent-color:var(--ac);cursor:pointer}
+canvas{
+  height:245px;
+  border:1px solid rgba(49,83,106,.5);
+  border-radius:14px;
+  background:rgba(4,15,25,.45);
+  padding:5px;
+}
+.meter{height:12px;border-radius:99px;background:#20394c;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.meter i{border-radius:99px;background:linear-gradient(90deg,#32c5b5,#62a9ff)}
+.kv{gap:9px 13px;line-height:1.8}
+.kv b{color:#6ddbd0;white-space:nowrap}
+#info .kv span{color:#d0e0e9}
+#mol{
+  min-height:340px;
+  border:1px dashed #3c637b;
+  border-radius:16px;
+  background:
+    radial-gradient(circle at 1px 1px,rgba(115,164,190,.16) 1px,transparent 0) 0 0/22px 22px,
+    rgba(4,16,27,.58);
+}
+.chip{
+  border:1px solid #3b6078;
+  border-radius:14px;
+  background:linear-gradient(150deg,#18364a,#102638);
+  color:#eaf4fa;
+  box-shadow:0 8px 20px rgba(0,0,0,.28);
+}
+.chip .frag-name{font-weight:700;color:#d8e9f2}
+.bond{stroke:#9bb4c4}
+.atom-label{paint-order:stroke;stroke:#0e2030;stroke-width:2px;stroke-linejoin:round}
+.mol-links line{stroke:#71b7c9;stroke-width:3.2;stroke-linecap:round;opacity:.9}
+.res{gap:10px}
+.res div{
+  background:rgba(4,17,28,.48);
+  border:1px solid var(--bd);
+  border-radius:14px;
+  padding:12px;
+  color:#c7d9e4;
+}
+.res b{font-size:1.35rem;color:#f1f7fa}
+.res .ok{border-color:rgba(57,201,138,.6);background:rgba(57,201,138,.06)}
+.res .no{border-color:rgba(255,107,120,.6);background:rgba(255,107,120,.06)}
+.lib{grid-template-columns:repeat(auto-fill,minmax(min(100%,285px),1fr));gap:14px}
+.lc{margin:0;transition:transform .18s ease,border-color .18s ease}
+.lc:hover{transform:translateY(-3px);border-color:rgba(50,197,181,.65)}
+.lc h3{font-size:1.08rem;color:#f0f7fb}
+.lc h3 small{color:#8eabba}
+.lc .tag{color:#6ddbd0;font-weight:700}
+.lc p{color:#c3d5df;line-height:1.75}
+footer{
+  max-width:1200px;
+  padding:18px 20px 36px;
+  border-top:1px solid rgba(49,83,106,.45);
+  color:#829bab;
+  line-height:1.8;
+}
+button:focus-visible,input:focus-visible{outline:3px solid #69d9cf;outline-offset:3px}
+@media(max-width:760px){
+  header{padding:22px 16px 12px}
+  header:after{font-size:.58rem;letter-spacing:.07em}
+  nav{overflow-x:auto;justify-content:flex-start;padding-inline:12px}
+  nav button{white-space:nowrap;flex:0 0 auto;padding-inline:14px}
+  main{padding:0 12px;margin-top:14px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .card{padding:15px;border-radius:17px}
+  #bd{max-height:560px}
+  canvas{height:215px}
+  #mol{min-height:300px}
+  .kv{grid-template-columns:1fr;gap:2px}
+  .kv b{margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{transition:none!important;animation:none!important}
+}
+
+
+.lang-switch{
+  margin-inline-start:auto;border:1px solid var(--bd);background:var(--card);
+  color:var(--tx);border-radius:10px;padding:8px 15px;min-height:44px;
+  font:700 .9rem Cairo,Tahoma,Arial,sans-serif;cursor:pointer
+}
+.lang-switch:hover{border-color:var(--ac2)}
+html[lang="fr"] body{font-family:"Segoe UI",Arial,sans-serif}
+html[lang="fr"] nav{direction:ltr}
+html[lang="fr"] .chip small,html[lang="fr"] .lc h3 small{direction:ltr}
+
+
+
+/* VIDAL-inspired educational enrichment for the existing first two pages */
+.context-panel{margin-top:12px;border:1px solid var(--bd);border-radius:14px;padding:13px;background:linear-gradient(145deg,var(--card),var(--bf))}
+.context-panel h3{margin:0 0 7px;color:var(--ac2)}
+.context-panel p{margin:6px 0;line-height:1.75}
+.context-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.context-tags span{border:1px solid var(--bd);border-radius:999px;padding:5px 10px;font-size:.82rem;background:var(--card)}
+.model-note{border-inline-start:4px solid var(--ac2);margin-top:12px}
+.model-note ul{margin:8px 0;padding-inline-start:22px;line-height:1.8}
+
+
+/* ===== Clinical pharmacy theme (light, eye-comfortable) ===== */
+:root:root:root{--bg:#f3f7f8;--card:#ffffff;--tx:#17323d;--mu:#56707c;--ac:#0e7c7b;--ac2:#1f6fae;--bd:#d5e2e7;--bf:#eaf2f5;--bs:#bcd0d8;--ok:#1b8a5a;--no:#c43d4b;color-scheme:light}
+html body{background:linear-gradient(180deg,#e6f1f3 0,#f3f7f8 260px);color:var(--tx);letter-spacing:0;font-size:1.02rem;line-height:1.8}
+html body header{max-width:1200px;margin:0 auto;padding:26px 22px 14px;display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+header:before{content:"";grid-row:1/3;width:60px;height:60px;border-radius:16px;background:#0e7c7b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'/%3E%3C/svg%3E") center/34px no-repeat;box-shadow:0 6px 16px rgba(14,124,123,.25)}
+html body h1{font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:0;color:#0b4f5c;font-weight:700}
+html body h1 span{color:#0e7c7b}
+html body .sub{color:var(--mu);font-size:1rem;margin:2px 0 0}
+html body header:after{grid-column:1/-1;margin-top:14px;border:1px solid #b9dcd9;background:#e3f3f1;color:#0b5d5b;border-radius:8px;font:600 .8rem/1.6 Cairo,Tahoma,Arial,sans-serif;letter-spacing:0;direction:rtl;content:"مرجع تعليمي في علم الأدوية والصيدلة  |  Référence éducative en pharmacologie"}
+html body #warn{max-width:1176px;margin:6px auto 14px;border:1px solid #ecd9a6;border-inline-start:5px solid #d9a21b;background:#fff8e3;color:#5c4510;box-shadow:none;border-radius:10px;font-size:.92rem}
+html body nav{max-width:100%;padding:10px max(14px,calc((100% - 1176px)/2));background:rgba(255,255,255,.94);border-bottom:1px solid var(--bd);box-shadow:0 2px 10px rgba(23,50,61,.05);backdrop-filter:blur(8px)}
+html body nav button{background:#fff;border:1px solid var(--bd);color:#2c4b58;border-radius:10px;font-weight:600;box-shadow:none}
+html body nav button:hover{background:var(--bf);border-color:var(--ac);transform:none}
+html body nav button[aria-pressed=true]{background:#0e7c7b;border-color:#0e7c7b;color:#fff;box-shadow:0 3px 10px rgba(14,124,123,.25)}
+html body .lang-switch{background:#fff;color:#0b4f5c;border:1px solid var(--bs)}
+html body .card,html body .lc{background:#fff;border:1px solid var(--bd);border-top:3px solid #0e7c7b;border-radius:14px;box-shadow:0 2px 10px rgba(23,50,61,.06)}
+html body .lc:hover{transform:none;border-color:#0e7c7b;box-shadow:0 6px 18px rgba(23,50,61,.1)}
+html body .card h2{color:#0b4f5c;font-size:1.15rem}
+html body .card h2:before{background:#0e7c7b;width:5px}
+html body #bd{background:#f6fafb;border:1px solid var(--bd)}
+html body #sel{background:#f3f8fa;border:1px solid var(--bd);color:#34505c}
+html body .pills button,html body .seg button,html body #pal button{background:#fff;color:#274552;border:1px solid var(--bs);border-radius:9px}
+html body .pills button:hover,html body .seg button:hover,html body #pal button:hover{background:var(--bf);border-color:var(--ac);transform:none}
+html body .pills button[aria-pressed=true],html body .seg button[aria-pressed=true]{background:#1f6fae;border-color:#1f6fae;color:#fff;box-shadow:none}
+html body .btn{background:#0e7c7b;color:#fff;border-radius:10px;box-shadow:0 2px 6px rgba(14,124,123,.25)}
+html body .btn:hover{filter:none;background:#0b6867;transform:none}
+html body .btn.alt{background:#fff;color:#1d4350;border:1px solid var(--bs);box-shadow:none}
+html body canvas{background:#f6fafb;border:1px solid var(--bd)}
+html body .meter{background:#dbe7ec;box-shadow:none}
+html body .meter i{background:linear-gradient(90deg,#27a58a,#1f6fae)}
+html body .kv b{color:#0b6a69}
+html body #info .kv span{color:#2a4753}
+html body #mol{border:2px dashed #9fbac6;background:radial-gradient(circle at 1px 1px,rgba(31,111,174,.16) 1px,transparent 0) 0 0/22px 22px,#fbfdfd}
+html body .chip{background:#fff;border:1px solid var(--bs);color:var(--tx);box-shadow:0 3px 10px rgba(23,50,61,.12)}
+html body .chip .frag-name{color:#1d4350}
+html body .bond{stroke:#5d7480}
+html body .atom-label{stroke:#fff}
+html body .mol-links line{stroke:#1f6fae;opacity:.8}
+html body .natural-chip img{border:1px solid var(--bd)}
+html body .res div{background:#f6fafb;border:1px solid var(--bd);color:#2a4753}
+html body .res b{color:#12323d}
+html body .res .ok{background:#eaf7f0;border-color:#6dbb97}
+html body .res .no{background:#fdeef0;border-color:#e09aa2}
+html body .lc h3{color:#0b4f5c}
+html body .lc h3 small{color:#5f7a86}
+html body .lc .tag{color:#1f6fae;font-weight:700}
+html body .lc p{color:#2f4b57}
+html body .context-panel{background:#f3f9f9;border:1px solid #cfe3e4}
+html body .context-panel h3{color:#0b6a69}
+html body .context-tags span{background:#fff;border:1px solid var(--bs);color:#274552}
+html body .model-note{border-inline-start:4px solid #1f6fae}
+html body footer{max-width:1176px;border-top:1px solid var(--bd);color:#4f6a76}
+html body button:focus-visible,html body input:focus-visible{outline:3px solid #1f6fae;outline-offset:2px}
+html[lang="fr"] header:after{direction:ltr}
+@media(max-width:760px){html body header{grid-template-columns:1fr;padding:18px 14px 10px}header:before{width:48px;height:48px;grid-row:auto;margin-bottom:6px}header:after{font-size:.7rem}}
+
+/* ===== v3: trilingual + refined layout ===== */
+html body header{width:min(1176px,calc(100% - 28px));max-width:none;margin:18px auto 14px;padding:22px 26px 18px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='60' viewBox='0 0 260 60'%3E%3Cpolyline fill='none' stroke='%230e7c7b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' opacity='.22' points='0,32 60,32 72,32 80,10 92,52 102,20 110,32 170,32 182,32 190,14 200,48 208,32 260,32'/%3E%3C/svg%3E") no-repeat left 22px top 18px;border:1px solid var(--bd);border-top:4px solid #0e7c7b;border-radius:16px;box-shadow:0 4px 18px rgba(23,50,61,.07)}
+html body header:after{content:"مرجع تعليمي في علم الأدوية والصيدلة";direction:rtl}
+html[lang="fr"] body header:after{content:"Référence éducative en pharmacologie et pharmacie";direction:ltr}
+html[lang="en"] body header:after{content:"Educational reference in pharmacology and pharmacy";direction:ltr}
+html[lang="en"] body{font-family:"Segoe UI",Roboto,Arial,sans-serif}
+html[lang="en"] nav{direction:ltr}
+html[lang="en"] .chip small,html[lang="en"] .lc h3 small{direction:ltr}
+html body nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+html body nav .lang-group{margin-inline-start:auto;display:inline-flex;padding:0;border:1px solid var(--bs);border-radius:10px;overflow:hidden;background:#fff}
+html body nav .lang-group button{border:0;border-radius:0;min-height:40px;padding:6px 15px;background:#fff;color:#274552;font-weight:600;box-shadow:none}
+html body nav .lang-group button+button{border-inline-start:1px solid var(--bd)}
+html body nav .lang-group button:hover{background:var(--bf)}
+html body nav .lang-group button[aria-pressed=true]{background:#0b4f5c;color:#fff;box-shadow:none}
+html body .sub{font-size:1.05rem;max-width:70ch}
+html body .card{padding:22px}
+html body .card h2{font-size:1.2rem;margin-bottom:14px}
+html body .lc .tag{background:#e7f1fa;display:inline-block;padding:1px 10px;border-radius:999px;font-size:.82rem}
+html body .context-panel,html body .model-note{border-radius:12px}
+@media(max-width:760px){html body header{padding:18px 16px 14px;background-position:left 12px bottom 10px}html body nav .lang-group{margin-inline-start:0;width:100%}html body nav .lang-group button{flex:1}}
+
+/* herb -> constituent link */
+.herb-link{display:flex;flex-direction:column;align-items:center;margin-top:12px}
+.herb-pill{background:#e3f3ec;color:#0b5d4a;border:1px solid #9fd3bf;border-radius:999px;padding:3px 14px;font-weight:700;font-size:.88rem;white-space:nowrap}
+.herb-wire{position:relative;width:2px;height:20px;background:#0e7c7b;margin-bottom:6px}
+.herb-wire:before{content:"";position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#0e7c7b}
+.herb-wire:after{content:"";position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top:7px solid #0e7c7b;border-bottom:0}
+
+/* ===== Book-based learning labs ===== */
+.book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.book-tile{border:1px solid var(--bd);background:linear-gradient(145deg,rgba(20,48,68,.96),rgba(9,28,43,.96));border-radius:16px;padding:14px;text-align:right;color:var(--tx);min-height:116px;transition:transform .18s,border-color .18s}
+.book-tile:hover,.book-tile[aria-pressed=true]{transform:translateY(-2px);border-color:var(--ac);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.book-tile b{display:block;font-size:1rem;margin-bottom:5px;color:#8de4da}
+.book-tile small{color:var(--mu);line-height:1.5}
+.book-detail{border:1px solid var(--bd);border-radius:16px;background:rgba(4,16,27,.48);padding:16px;margin-top:14px;min-height:190px}
+.book-detail h3{margin:0 0 8px;color:#8de4da}
+.book-detail p{margin:7px 0}
+.book-flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:12px 0}
+.book-flow span{flex:1 1 130px;text-align:center;padding:10px;border:1px solid var(--bd);border-radius:12px;background:rgba(98,169,255,.07);font-weight:700}
+.book-flow span.active{border-color:var(--ac);background:rgba(50,197,181,.16);color:#a8fff2}
+.book-controls{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.book-controls button{border:1px solid var(--bd);border-radius:10px;background:var(--bf);color:var(--tx);padding:8px 12px;min-height:40px}
+.book-controls button[aria-pressed=true]{background:var(--ac2);color:white;border-color:var(--ac2)}
+.book-note{border-inline-start:4px solid #eab65d;background:rgba(234,182,93,.08);padding:10px 13px;border-radius:10px;color:#f2d9a8;margin-top:12px}
+.book-stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:10px 0}
+.book-stat div{padding:10px;border:1px solid var(--bd);border-radius:12px;background:rgba(4,16,27,.4)}
+.book-stat b{display:block;color:#8de4da;font-size:1.05rem}
+.book-quiz{margin-top:14px;padding:14px;border:1px solid var(--bd);border-radius:14px}
+.book-quiz select{background:var(--bf);color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:9px;font:inherit;max-width:100%}
+@media(max-width:760px){.book-grid{grid-template-columns:1fr 1fr}.book-tile{min-height:105px;padding:11px}}
+@media(max-width:430px){.book-grid{grid-template-columns:1fr}}
+
+
+/* NOVA LAB AI: offline educational assistant, embedded in existing section 4 */
+#nova-ai-card{margin-top:16px;border:1px solid #b9dcd9;border-top:4px solid #0e7c7b}
+#nova-ai-card .ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#nova-ai-card .ai-status{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 11px;background:#e7f5ef;color:#176342;font-size:.82rem;font-weight:700}
+#nova-ai-card .ai-status:before{content:"";width:8px;height:8px;border-radius:50%;background:#21a36b}
+#nova-ai-card .ai-status.model-missing{background:#fff4df;color:#785514}
+#nova-ai-card .ai-status.model-missing:before{background:#d49a24}
+#nova-ai-log{height:300px;overflow:auto;border:1px solid var(--bd);border-radius:12px;background:#f7fbfc;padding:12px;margin:12px 0}
+#nova-ai-log .ai-msg{max-width:92%;padding:10px 12px;margin:8px 0;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#nova-ai-log .ai-msg.assistant{background:#e8f3f5;color:#17323d;border:1px solid #c9dfe4;margin-inline-end:auto}
+#nova-ai-log .ai-msg.user{background:#e4f2ee;color:#124c48;border:1px solid #b9dcd1;margin-inline-start:auto}
+#nova-ai-log .ai-source{display:block;margin-top:7px;color:#236a79;font-size:.78rem}
+#nova-ai-input{width:100%;min-height:48px;border:1px solid var(--bs);border-radius:10px;padding:10px 12px;font:inherit;background:#fff;color:#17323d}
+#nova-ai-card .ai-suggestions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+#nova-ai-card .ai-suggestions button{border:1px solid var(--bs);background:#fff;color:#274552;border-radius:999px;padding:6px 11px;font:inherit;font-size:.83rem}
+#nova-ai-card .ai-warning{padding:10px 12px;border-radius:10px;background:#fff7e5;border-inline-start:4px solid #d9a21b;color:#624d1a;font-size:.86rem;margin-top:10px}
+#nova-ai-card .ai-meta{font-size:.82rem;color:#56707c;margin:6px 0}
+#nova-ai-card .ai-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+#nova-ai-card button:disabled{opacity:.55;cursor:wait}
+
+
+.natural-chip .offline-structure{width:180px;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#f2f7f8;border:1px dashed #9fbac6;border-radius:8px;color:#56707c;font-size:.8rem;padding:8px}
+.natural-chip .offline-structure small{direction:ltr}
+
+</style>
+</head>
+<body>
+<header>
+ <h1>💊 مختبر <span>الدواء</span> الافتراضي</h1>
+ <p class="sub">استكشف الجسم والجزيئات والمواد الفعالة، ثم انتقل إلى مختبر الكيمياء الحيوية والأشكال الصيدلانية المبنيين على الكتب المرجعية المرفقة.</p>
+</header>
+<nav aria-label="الأقسام"><button id="t-sim" aria-pressed="true">🫀 محاكاة الدواء في الجسم</button><button id="t-mol" aria-pressed="false">🧪 مصمّم الجزيئات</button><button id="t-lib" aria-pressed="false">📚 المواد الفعّالة</button><button id="t-class" aria-pressed="false">🧬 تصنيف علم الأدوية</button></nav>
+
+<main id="p1">
+ <div class="grid">
+  <section class="card" aria-label="جسم الإنسان">
+   <h2>الجسم <small style="color:var(--mu);font-weight:400">(استكشف الأعضاء والعضلات)</small></h2>
+   <div class="seg anatomy-switch" role="group" aria-label="منظور الجسم">
+    <button type="button" id="view-organs" aria-pressed="true">الأعضاء</button>
+    <button type="button" id="view-front" aria-pressed="false">العضلات الأمامية</button>
+    <button type="button" id="view-back" aria-pressed="false">العضلات الخلفية</button>
+   </div>
+   <svg id="bd" viewBox="0 0 300 520" role="img" aria-label="نموذج تعليمي تشريحي أمامي وخلفي لجسم الإنسان">
+    <g fill="var(--bf)" stroke="var(--bs)" stroke-width="2">
+     <circle cx="150" cy="48" r="30"/><rect x="138" y="76" width="24" height="24" rx="8"/>
+     <path d="M100 100Q150 88 200 100L210 335Q150 352 90 335Z"/>
+     <rect x="62" y="104" width="30" height="180" rx="15" transform="rotate(8 77 104)"/>
+     <rect x="208" y="104" width="30" height="180" rx="15" transform="rotate(-8 223 104)"/>
+     <rect x="100" y="330" width="45" height="170" rx="20"/><rect x="155" y="330" width="45" height="170" rx="20"/>
+    </g>
+    <g id="muscles-front" class="muscle-layer" style="display:none">
+     <g class="muscle" data-muscle="العضلة الدالية" data-info="تغطي مفصل الكتف وتساعد على رفع الذراع وتحريكه في اتجاهات متعددة.">
+      <path d="M94 108 Q78 104 72 126 Q72 147 91 157 Q103 145 106 121Z"/><path d="M206 108 Q222 104 228 126 Q228 147 209 157 Q197 145 194 121Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلة الصدرية الكبرى" data-info="عضلة سطحية كبيرة في الصدر، تسهم في تقريب الذراع وتدويره إلى الداخل.">
+      <path d="M105 119 Q125 105 148 124 L147 165 Q125 170 108 151Z"/><path d="M195 119 Q175 105 152 124 L153 165 Q175 170 192 151Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلة ذات الرأسين العضدية" data-info="تقع في مقدمة العضد، وتشارك في ثني المرفق وتدوير الساعد.">
+      <path d="M82 151 Q96 151 98 177 L94 224 Q83 232 78 214Z"/><path d="M218 151 Q204 151 202 177 L206 224 Q217 232 222 214Z"/>
+     </g>
+     <g class="muscle" data-muscle="عضلات الساعد الأمامية" data-info="مجموعة عضلية تضم مثنيات الرسغ والأصابع، وتساعد على القبض وتحريك اليد.">
+      <path d="M78 226 Q91 220 96 232 L91 282 Q84 292 75 278Z"/><path d="M222 226 Q209 220 204 232 L209 282 Q216 292 225 278Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلة المستقيمة البطنية" data-info="عضلة أمامية مزدوجة في جدار البطن، تساعد على ثني الجذع وتثبيت الجذع والحوض.">
+      <path d="M133 174 Q150 169 148 188 L147 257 Q137 265 130 250Z"/><path d="M167 174 Q150 169 152 188 L153 257 Q163 265 170 250Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلات المائلة الخارجية" data-info="تقع على جانبي البطن، وتشارك في تدوير الجذع وثنيه جانبياً.">
+      <path d="M108 166 Q123 173 128 195 L124 251 Q110 242 105 215Z"/><path d="M192 166 Q177 173 172 195 L176 251 Q190 242 195 215Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلة رباعية الرؤوس الفخذية" data-info="مجموعة عضلية في مقدمة الفخذ، وهي أساسية في مدّ مفصل الركبة.">
+      <path d="M105 337 Q121 329 143 342 L139 414 Q127 432 112 413Z"/><path d="M195 337 Q179 329 157 342 L161 414 Q173 432 188 413Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلة الخياطية" data-info="عضلة طويلة تمتد بشكل مائل عبر الفخذ، وتشارك في ثني الورك والركبة.">
+      <path d="M116 343 Q125 359 132 383 L125 409 Q119 382 110 356Z"/><path d="M184 343 Q175 359 168 383 L175 409 Q181 382 190 356Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلة الظنبوبية الأمامية" data-info="تقع على مقدمة الساق، وتساعد على رفع القدم إلى الأعلى.">
+      <path d="M119 423 Q130 419 136 430 L132 486 Q125 495 119 485Z"/><path d="M181 423 Q170 419 164 430 L168 486 Q175 495 181 485Z"/>
+     </g>
+    </g>
+    <g id="muscles-back" class="muscle-layer" style="display:none">
+     <g class="muscle" data-muscle="العضلة شبه المنحرفة" data-info="تمتد من الرقبة إلى أعلى الظهر، وتساعد على تحريك لوح الكتف وتثبيته.">
+      <path d="M127 91 L150 105 L173 91 L192 137 L169 158 L150 143 L131 158 L108 137Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلة الدالية الخلفية" data-info="الجزء الخلفي من عضلة الكتف، ويسهم في تحريك الذراع إلى الخلف.">
+      <path d="M94 111 Q77 108 73 131 Q76 151 94 158 L108 135Z"/><path d="M206 111 Q223 108 227 131 Q224 151 206 158 L192 135Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلة ثلاثية الرؤوس العضدية" data-info="تقع في خلف العضد، وتشارك في مدّ مفصل المرفق.">
+      <path d="M81 151 Q95 149 99 177 L94 222 Q83 232 77 211Z"/><path d="M219 151 Q205 149 201 177 L206 222 Q217 232 223 211Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلة الظهرية العريضة" data-info="عضلة واسعة في جانبي منتصف وأسفل الظهر، وتساعد على سحب الذراع إلى أسفل وخلفاً.">
+      <path d="M111 145 Q129 139 148 158 L145 244 Q128 255 112 224Z"/><path d="M189 145 Q171 139 152 158 L155 244 Q172 255 188 224Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلات الناصبة للفقار" data-info="مجموعة عضلية طولية على جانبي العمود الفقري، تسهم في بسط الظهر والمحافظة على وضعية الجذع.">
+      <path d="M143 148 Q149 144 149 160 L147 267 L139 261Z"/><path d="M157 148 Q151 144 151 160 L153 267 L161 261Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلة الألوية الكبرى" data-info="عضلة كبيرة في منطقة الإلية، تسهم في مدّ الورك وتثبيت الحوض أثناء الحركة.">
+      <path d="M105 270 Q125 258 149 272 L148 323 Q128 337 108 315Z"/><path d="M195 270 Q175 258 151 272 L152 323 Q172 337 192 315Z"/>
+     </g>
+     <g class="muscle" data-muscle="عضلات المأبض" data-info="مجموعة عضلية في خلف الفخذ، تشارك في ثني الركبة ومدّ الورك.">
+      <path d="M108 338 Q124 329 145 342 L140 414 Q127 431 114 412Z"/><path d="M192 338 Q176 329 155 342 L160 414 Q173 431 186 412Z"/>
+     </g>
+     <g class="muscle" data-muscle="العضلة التوأمية للساق" data-info="عضلة بارزة في خلف الساق، وتساعد على رفع الكعب ودفع الجسم أثناء المشي.">
+      <path d="M116 421 Q129 414 139 432 L134 473 Q128 486 119 475Z"/><path d="M184 421 Q171 414 161 432 L166 473 Q172 486 181 475Z"/>
+     </g>
+    </g>
+    <g id="organ-layer">
+    <g class="drag" id="o-brain"><title>الدماغ</title><ellipse cx="150" cy="44" rx="21" ry="16" fill="#e8a5b8"/></g>
+    <g class="drag" id="o-lungs"><title>الرئتان</title><ellipse cx="123" cy="150" rx="21" ry="38" fill="#9ad0e8"/><ellipse cx="177" cy="150" rx="21" ry="38" fill="#9ad0e8"/></g>
+    <g class="drag" id="o-heart"><title>القلب (الدم المنتشر)</title><ellipse cx="152" cy="182" rx="13" ry="16" fill="#d9434b"/></g>
+    <g class="drag" id="o-liver"><title>الكبد</title><ellipse cx="124" cy="224" rx="30" ry="14" fill="#a0522d"/></g>
+    <g class="drag" id="o-stomach"><title>المعدة</title><ellipse cx="178" cy="226" rx="17" ry="22" fill="#e8a06a"/></g>
+    <g class="drag" id="o-kidneys"><title>الكليتان</title><ellipse cx="120" cy="264" rx="9" ry="15" fill="#8b5a8b"/><ellipse cx="180" cy="264" rx="9" ry="15" fill="#8b5a8b"/></g>
+    <g class="drag" id="o-gut"><title>الأمعاء</title><rect x="118" y="284" width="64" height="44" rx="20" fill="#e0b98a"/></g>
+    <g class="drag" id="o-site"><title>موضع الالتهاب أو الألم</title><circle cx="125" cy="430" r="11" fill="#ff6b6b" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/></g>
+    </g>
+   </svg>
+   <div id="sel" aria-live="polite">اضغط على عضو لمعرفة دوره.</div>
+   <section class="context-panel" id="organ-context" aria-live="polite">
+    <h3>ماذا قد يحدث لهذا العضو؟ — Notions de pathologie</h3>
+    <p id="organ-context-text">الدماغ ينظم الحركة والذاكرة والإحساس. من أمثلة الحالات التي يدرسها الطب: الصداع النصفي واضطرابات النوم. هذه أمثلة تعليمية وليست أداة للتشخيص.</p>
+    <p class="sub" id="biochem-organ-note">صلة كيميائية حيوية: تعتمد الخلايا على تفاعلات إنزيمية ومسارات استقلابية مترابطة. يعرض مرجع الكيمياء الحيوية تحوّل السكريات والبروتينات والشحميات إلى ركائز تدخل في الاستقلاب الطاقي، مع دور حلقة كريبس والإنزيمات في هذه الشبكة. الرسم هنا لا يحسب استقلاب مادة دوائية بعينها.</p>
+    <div class="context-tags" id="organ-context-tags"><span>الوظيفة الطبيعية</span><span>التغيرات المرضية</span><span>التقييم الطبي</span></div>
+   </section>
+   <button class="btn alt" id="reset">↺ إعادة ترتيب الأعضاء</button>
+  </section>
+
+  <div>
+   <section class="card">
+    <h2>اختر مادة للدراسة</h2><p class="sub">يمكن اختيار المواد الإضافية وعرض منحنى مؤشر نسبي تعليمي موحّد. المنحنيات ليست قياسات لتركيز دوائي حقيقي ولا محاكاة سريرية.</p>
+    <div class="pills" id="dr"></div>
+    <div class="sub" style="margin-top:12px">مواد إضافية — اختر مادة لعرض منحنى تعليمي افتراضي:</div>
+    <div class="pills" id="extra-drugs" style="margin-top:8px"></div>
+    <div class="row"><span>مستوى المؤشر النسبي (قيمة افتراضية بلا وحدات دوائية):</span></div>
+    <div class="seg" id="ds"></div>
+    <div class="row"><button class="btn" id="play">▶ تشغيل</button><input type="range" id="tm" min="0" max="12" step="0.05" value="0" aria-label="الزمن بعد تناول الدواء"><b id="tl">0.0 ساعة</b></div>
+    <canvas id="ch" aria-label="منحنى توضيحي افتراضي لا يمثل تركيزاً حقيقياً"></canvas>
+    <div class="row"><span>المؤشر النسبي:</span><div class="meter" style="flex:1"><i id="ef"></i></div><b id="ep">0%</b></div>
+    <div id="st" style="font-size:.9rem;color:var(--mu)"></div>
+   </section>
+   <section class="card" id="info"></section>
+  </div>
+ </div>
+</main>
+
+<main id="p2" hidden>
+ <div class="grid">
+  <section class="card">
+   <h2>أجزاء الجزيء</h2>
+   <p class="sub" style="margin-bottom:8px">اضغط على جزء ليُضاف إلى منطقة التصميم، ثم اسحبه حيث تشاء.</p>
+   <div id="pal"></div>
+   <div class="row"><button class="btn alt" id="m1">قالب: يشبه الباراسيتامول</button><button class="btn alt" id="m2">قالب: يشبه الإيبوبروفين</button><button class="btn alt" id="mc">مسح</button></div>
+  </section>
+  <div>
+   <section class="card"><h2>منطقة التصميم</h2><div id="mol" aria-label="منطقة تصميم الجزيء"></div><p class="sub" style="font-size:.8rem;margin:7px 0 0">ألوان الذرات: الكربون رمادي داكن، الأكسجين أحمر، النيتروجين أزرق، الهيدروجين أبيض، والهالوجينات أخضر. الخطوط تمثل الروابط الكيميائية.</p></section>
+   <section class="card" id="mr"></section>
+   <section class="context-panel model-note">
+    <h3>من البنية إلى الوظيفة — De la structure à la fonction</h3>
+    <p>تؤثر البنية ثلاثية الأبعاد والروابط والقطبية والمجموعات الوظيفية في الخصائص الفيزيائية والكيميائية للجزيء.</p>
+    <ul>
+     <li>نوع الذرات والروابط يحدد طريقة تمثيل البنية.</li>
+     <li>المجموعات الوظيفية تساعد على وصف خواص الجزيء وتفاعلاته الكيميائية العامة.</li>
+     <li>لا يكفي الشكل أو الكتلة الجزيئية لمعرفة تأثير مادة في مرض أو جسم إنسان.</li>
+    </ul>
+    <h4>أساسيات الكيمياء الطبية — Fondements de la chimie médicinale</h4>
+    <p>الكيمياء الطبية مجال متعدد التخصصات يجمع الكيمياء العضوية والكيمياء الحيوية والكيمياء التحليلية وعلم الأدوية وعلم السموم لفهم العلاقة بين البنية الكيميائية والخصائص البيولوجية. وصف البنية لا يكفي وحده لإثبات الفعالية أو السلامة.</p>
+    <p><b>الذرة والعناصر:</b> تتكون الذرة من بروتونات موجبة ونيوترونات متعادلة في النواة وإلكترونات سالبة حولها. العدد الذري هو عدد البروتونات، والعدد الكتلي مجموع البروتونات والنيوترونات. من العناصر المهمة في الأنظمة الحيوية: O الأكسجين، C الكربون، H الهيدروجين، N النيتروجين، Ca الكالسيوم، P الفوسفور، K البوتاسيوم، Na الصوديوم، Mg المغنيسيوم، Fe الحديد، Zn الزنك وI اليود. لكل عنصر دور محدد، لكن زيادة عنصر أو تناوله ليست بالضرورة مفيدة وقد تكون ضارة.</p>
+    <p><b>الجزيئات والروابط:</b> الجزيء مجموعة ذرات مترابطة؛ أمثلة تعليمية: الماء H₂O، الأكسجين O₂، ثاني أكسيد الكربون CO₂، الغلوكوز C₆H₁₂O₆، الأمونيا NH₃ والإيثانول C₂H₆O. تشمل الروابط التساهمية مشاركة الإلكترونات، والأيونية التجاذب بين الشحنات، والهيدروجينية تجاذباً اتجاهياً مهماً في الماء والبروتينات وارتباط الجزيئات.</p>
+    <p><b>المجموعات الوظيفية:</b> الهيدروكسيل OH، الكربوكسيل COOH، الأمين NH₂، الكربونيل C=O، الإستر، الأميد، الفوسفات ومجموعة السلفهيدريل SH تؤثر في القطبية والحموضة/القاعدية والتفاعلات والروابط الهيدروجينية. يختلف أثر المجموعة باختلاف بنيتها الدقيقة وحالة التأين والبيئة الكيميائية.</p>
+    <p><b>خصائص الجزيئات:</b> الكتلة المولية مجموع الكتل الذرية وفق الصيغة، والذوبانية تصف مقدار ما يذوب في وسط محدد وتحت شروط محددة. يصف LogP توزع الشكل غير المتأين بين وسط دهني ومائي، بينما يتغير LogD مع pH ويأخذ التأين في الحسبان. لا تكفي قيمة LogP وحدها للتنبؤ بالامتصاص، فالذوبانية والنفاذية والنقل والاستقلاب عوامل متداخلة.</p>
+    <p><b>الكيمياء الحيوية — من بنية الجزيء إلى دوره:</b> يعرض مرجع الكيمياء الحيوية الأحماض الأمينية والروابط الببتيدية ومستويات بنية البروتين (الأولية والثانوية والثالثية والرابعية)، كما يشرح التمسخ وأثر تغيّر البنية في خواص البروتين. ويعرض السكريات واستقلابها، والشحميات البسيطة والمعقدة، والشحميات السكرية والبروتينية، وبنية الغشاء الخلوي ثنائي الطبقة؛ إذ تتجه الرؤوس القطبية نحو الوسط المائي والذّيول غير القطبية إلى الداخل. كما يتناول النوكليوتيدات وDNA وRNA والإنزيمات ومسارات الاستقلاب الطاقي. هذه الموضوعات تساعد على فهم العلاقة بين البنية والوظيفة، لكنها لا تجعل الرسم الحالي نموذجاً جزيئياً حقيقياً.</p>
+    <p><b>صلة ذلك بعلم الأمراض:</b> يدرس الطب كيف تتغير وظيفة الخلايا والأنسجة في الحالات المرضية، بينما لا يستطيع هذا المصمم إثبات علاج أو اقتراح جزيء دوائي.</p>
+   </section>
+   <section class="context-panel model-note" id="scientific-design-rules">
+    <h3>قواعد علمية لفهم تصميم الجزيئات — Principes scientifiques de conception moléculaire</h3>
+    <p class="sub">مرجع تعليمي مفاهيمي يشرح مبادئ مستخدمة في البحث الدوائي. لا يحوّل المصمم الافتراضي إلى أداة لاكتشاف دواء أو اختباره أو تصنيعه.</p>
+
+    <h4>1. الجزء الفارماكوفوري — Pharmacophore</h4>
+    <p><b>بالعربية:</b> الفارماكوفور هو مجموعة الخصائص الفراغية والإلكترونية الضرورية للتعرّف الجزيئي والتفاعل مع هدف حيوي محدد. قد تشمل هذه الخصائص مناطق مانحة أو مستقبلة للروابط الهيدروجينية، ومناطق كارهة للماء، ومناطق مشحونة. لا يعني تحديد فارماكوفور وحده إثبات الفعالية العلاجية أو السلامة.</p>
+    <p><b>En français :</b> Le pharmacophore est l’ensemble des caractéristiques stériques et électroniques nécessaires à la reconnaissance moléculaire et à l’interaction avec une cible biologique donnée. Il peut inclure des donneurs ou accepteurs de liaisons hydrogène, des régions hydrophobes et des régions chargées. Son identification ne démontre, à elle seule, ni l’efficacité thérapeutique ni la sécurité.</p>
+
+    <h4>2. التناظر الفراغي والكيرالية — Stéréochimie et chiralité</h4>
+    <p><b>بالعربية:</b> قد توجد الجزيئات في صور فراغية مختلفة رغم امتلاكها الصيغة والترابط الذري نفسيهما. المتماكبات المرآتية (Enantiomers) صور مرآة غير قابلة للتطابق. يجب عدم الخلط بين توصيف R/S وبين D/L؛ فهما نظامان مختلفان. وقد تختلف المتماكبات في تفاعلها مع الأنظمة الحيوية، لذلك تُدرس الهوية والنقاوة الفراغية بحسب الحالة. مثال الثاليدوميد تاريخيًا معقّد، ولا يصح اختزاله إلى أن صورة واحدة آمنة والأخرى سامة؛ إذ يمكن أن يحدث التحول بين الصورتين داخل الجسم.</p>
+    <p><b>En français :</b> Des molécules peuvent avoir la même formule et le même enchaînement atomique tout en présentant des arrangements spatiaux différents. Les énantiomères sont des images miroir non superposables. Les notations R/S et D/L correspondent à deux systèmes distincts. Les stéréoisomères peuvent interagir différemment avec les systèmes biologiques et leur identité et pureté stéréochimiques doivent être caractérisées selon le cas. L’exemple historique de la thalidomide est complexe : il est inexact de dire qu’un énantiomère serait simplement sûr et l’autre toxique, car une interconversion peut se produire dans l’organisme.</p>
+
+    <h4>3. الثبات والاستقرار الكيميائي — Stabilité chimique</h4>
+    <p><b>بالعربية:</b> تُدرس ثباتية المادة والمنتج الدوائي في ضوء عوامل مثل الحرارة والرطوبة والضوء ودرجة الحموضة، مع مراعاة العبوة وظروف التخزين. وقد تحتوي التركيبات على سواغات (Excipients) تؤدي وظائف تقنية مثل دعم الثبات أو ضبط خواص المستحضر؛ لكنها ليست بالضرورة خاملة في جميع الظروف، ويجب تقييم جودتها وسلامتها.</p>
+    <p><b>En français :</b> La stabilité d’une substance et d’un produit pharmaceutique est étudiée en fonction de facteurs tels que la température, l’humidité, la lumière et le pH, en tenant compte du conditionnement et des conditions de conservation. Les formulations peuvent contenir des excipients ayant des fonctions technologiques, par exemple contribuer à la stabilité ou ajuster certaines propriétés. Ils ne sont pas automatiquement dépourvus de tout effet dans toutes les circonstances et leur qualité doit être évaluée.</p>
+
+    <h4>4. الذوبانية والإتاحة الحيوية — Solubilité et biodisponibilité</h4>
+    <p><b>بالعربية:</b> تتأثر الإتاحة الحيوية بعوامل متعددة، منها الذوبانية والانحلال والنفاذية والاستقلاب والنقل الحيوي. لا يوجد توازن واحد بسيط بين الذوبان في الماء والدهون يضمن الامتصاص. وقد تُستخدم فكرة الطليعة الدوائية (Prodrug) في تطوير بعض المركبات لتغيير خصائصها، ثم تتحول حيويًا إلى شكل فعّال؛ لكن ذلك مفهوم بحثي لا يمكن استنتاج نجاحه من رسم الجزيء وحده.</p>
+    <p><b>En français :</b> La biodisponibilité dépend de nombreux facteurs, notamment la solubilité, la dissolution, la perméabilité, le métabolisme et les transporteurs biologiques. Un simple équilibre entre hydrosolubilité et lipophilie ne garantit pas l’absorption. Le concept de prodrogue peut être utilisé dans la recherche pour modifier certaines propriétés avant une conversion biologique en forme active ; son succès ne peut toutefois pas être déduit d’un simple dessin moléculaire.</p>
+
+    <h4>5. الجودة وممارسات التصنيع الجيد — Qualité et bonnes pratiques de fabrication (GMP)</h4>
+    <p><b>بالعربية:</b> تهدف ممارسات التصنيع الجيد إلى ضمان هوية المنتج وجودته ونقاوته وثباته، من خلال أنظمة جودة موثقة ورقابة مناسبة. لا تعني النقاوة «انعدام كل أثر للشوائب» حرفيًا؛ بل تُعرّف مواصفات وحدود قبول علمية وتنظيمية بحسب طبيعة المادة والمنتج. هذا شرح للمفهوم التنظيمي فقط، وليس تعليمات تصنيع أو اختبار.</p>
+    <p><b>En français :</b> Les bonnes pratiques de fabrication visent à garantir l’identité, la qualité, la pureté et la stabilité du produit au moyen d’un système qualité documenté et de contrôles appropriés. La pureté ne signifie pas littéralement l’absence absolue de toute trace d’impureté : des spécifications et limites d’acceptation scientifiques et réglementaires sont définies selon la substance et le produit. Cette présentation est conceptuelle et ne constitue pas une instruction de fabrication ou de contrôle.</p>
+
+    <h4>مراجع علمية وتنظيمية — Références scientifiques et réglementaires</h4>
+    <ul>
+     <li><a href="https://pubchem.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubChem — NIH</a> (الصيغ والخصائص الكيميائية للمركبات).</li>
+     <li><a href="https://openstax.org/subjects/science" target="_blank" rel="noopener">OpenStax — Chemistry</a> (أساسيات الذرات والروابط والكيمياء).</li>
+     <li><a href="https://iupac.org/" target="_blank" rel="noopener">IUPAC</a> (المصطلحات والتسمية الكيميائية).</li>
+     <li><a href="https://www.ncbi.nlm.nih.gov/books/" target="_blank" rel="noopener">NCBI Bookshelf</a> (مراجع في الكيمياء الحيوية والعلوم الطبية).</li>
+     <li><a href="https://pharmacomedicale.org/pharmacologie/pharmacologie-medicale-vue-d-ensemble/52-principes-generaux/53-grands-principes-de-pharmacologie-medicale" target="_blank" rel="noopener">Pharmacomedicale — Grands principes de pharmacologie médicale</a> (المبادئ العامة لعلم الأدوية).</li>
+     <li><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/development-new-stereoisomeric-drugs" target="_blank" rel="noopener">FDA — Development of New Stereoisomeric Drugs</a> (التماكب الفراغي).</li>
+     <li><a href="https://www.ema.europa.eu/en/scientific-guidelines/ich-q1a-r2-stability-testing-new-drug-substances-drug-products" target="_blank" rel="noopener">EMA / ICH Q1A(R2) — Stability Testing</a> (دراسة الثبات).</li>
+     <li><a href="https://www.fda.gov/drugs/pharmaceutical-quality-resources/current-good-manufacturing-practice-cgmp-regulations" target="_blank" rel="noopener">FDA — Current Good Manufacturing Practice (CGMP)</a> (مبادئ الجودة والتصنيع الجيد).</li>
+    </ul>
+    <p class="sub"><b>حدود علمية — Limites :</b> القواعد المذكورة إرشادات ومبادئ عامة وليست ضمانات للفعالية أو الامتصاص أو السلامة. القيم التي يحسبها المصمم الحالي تقريبية ومبنية على أجزاء مرئية، ولا تمثل بنية جزيئية مكتملة أو محاكاة ارتباط بمستقبل. لا يستخدم هذا القسم لاختيار علاج أو تصنيع دواء أو إجراء تجارب على أشخاص.</p>
+   </section>
+  </div>
+ </div>
+</main>
+
+<main id="p3" hidden>
+ <section class="card">
+  <h2>المواد الفعّالة وآثارها المعروفة في الجسم</h2>
+  <p class="sub">تعرض هذه المكتبة المواد الفعّالة الشائعة وآثارها فقط. يشرح كتاب التركيبات الصيدلانية أمثلة على الأشكال الصيدلانية وخواص المستحضرات، لكنه لا يكفي وحده لإثبات آلية عمل مادة فعالة أو أثرها السريري؛ لذلك لا ننسب إليه بيانات دوائية غير واردة فيه. لا تتضمن هذه المكتبة طرق تصنيع أو مواد أولية. المعلومات عامة وتعليمية؛ تُذكر الصيغ والكتل المولية للغلوكوز والكافيين وفيتامين C كقيم مرجعية تقريبية، ولا تُعدّ بيانات علاجية أو توصية استعمال.</p>
+  <div class="pills" id="lf" style="margin:10px 0"></div>
+ </section>
+ <div class="lib" id="lg"></div>
+</main>
+
+
+<main id="p4" hidden>
+ <section class="card">
+  <h2>🧬 تصنيف علم الأدوية — Classification pharmacologique</h2>
+  <p class="sub">قسم تعليمي يشرح كيف ينظّم علم الأدوية المفاهيم العلمية. لا يُعدّ فهرساً لاختيار الأدوية أو استعمالها، ولا يقدّم وصفات أو جرعات.</p>
+  <div class="grid" style="margin-top:14px">
+   <article class="card">
+    <h3>1. الحرائك الدوائية — Pharmacocinétique</h3>
+    <p>تدرس ما يحدث للمادة داخل الجسم عبر أربعة مفاهيم مترابطة تُعرف اختصاراً بـ ADME:</p>
+    <ul><li><b>الامتصاص — Absorption:</b> انتقال المادة من موضع دخولها إلى الدورة الدموية؛ ويتأثر بالشكل الصيدلاني والذوبان والنفاذية والنواقل، ولا يساوي الذوبان وحده.</li><li><b>التوزيع — Distribution:</b> انتقالها بين الدم والأنسجة، ويتأثر بتروية الأعضاء والارتباط ببروتينات البلازما والحواجز الحيوية.</li><li><b>الاستقلاب — Métabolisme:</b> التحولات الكيميائية التي تحدث للمادة، وقد تنتج مستقلبات فعالة أو غير فعالة أو ضارة بحسب المركب والسياق.</li><li><b>الإطراح — Excrétion / Élimination:</b> خروج المادة أو مستقلباتها عبر الكلى أو الصفراء أو الرئتين أو مسارات أخرى؛ لذلك لا يقتصر الإطراح على الكلى.</li></ul>
+    <p><b>الإتاحة الحيوية — Biodisponibilité:</b> الجزء من المادة الذي يصل إلى الدورة الدموية الجهازية دون تغيير، وسرعة وصوله؛ وتتأثر بعوامل متعددة منها الامتصاص والاستقلاب قبل الجهازي.</p>
+    <p><b>نصف العمر — Demi-vie:</b> الزمن اللازم لانخفاض الكمية أو التركيز إلى النصف ضمن نموذج حركي محدد. قد يتغير بحسب مرحلة الإطراح، والتوزيع، ووظائف الأعضاء، ولا يكون ثابتاً في كل الظروف.</p>
+   </article>
+   <article class="card">
+    <h3>2. الديناميكا الدوائية — Pharmacodynamie</h3>
+    <p>تدرس التأثيرات البيولوجية للمادة وكيف يمكن أن تتفاعل نظرياً مع أهداف خلوية. ومن الأهداف التي يساعد مرجع الكيمياء الحيوية على فهمها الإنزيمات: بروتينات ذات مواقع فعالة ترتبط بركائز وتسرّع تفاعلات حيوية؛ لكن هذا الشرح لا يحدد تفاعلاً علاجياً لمادة بعينها.</p>
+    <ul><li><b>المستقبلات — Récepteurs:</b> بروتينات تتعرف على إشارات كيميائية وتحوّل الارتباط إلى استجابة خلوية.</li><li><b>الإنزيمات — Enzymes:</b> محفزات حيوية تسرّع التفاعلات، ويمكن أن تتأثر بمثبطات أو منشطات.</li><li><b>القنوات الأيونية — Canaux ioniques:</b> بروتينات تنظّم مرور الأيونات عبر الأغشية.</li><li><b>النواقل — Transporteurs:</b> بروتينات تساعد على نقل مواد عبر الأغشية.</li></ul>
+    <p><b>ناهض — Agoniste:</b> يرتبط بهدف حيوي وينشّطه لإحداث استجابة. <b>مناهض — Antagoniste:</b> يرتبط بالهدف ويمنع أو يقلل تنشيطه بواسطة ناهض. <b>ناهض جزئي — Agoniste partiel:</b> ينشّط الهدف لكن بفعالية قصوى أقل من الناهض الكامل في النظام نفسه.</p>
+    <p>قد يكون الهدف الحيوي مستقبلاً أو إنزيماً أو قناة أيونية أو ناقلاً أو بنية أخرى؛ ولا يثبت الارتباط النظري وحده حدوث أثر علاجي.</p>
+   </article>
+   <article class="card">
+    <h3>3. التيقّظ الدوائي — Pharmacovigilance</h3>
+    <p>مجال علمي يهتم برصد الإشارات المتعلقة بالآثار غير المرغوبة، وتحليلها وتقييمها ومتابعتها بهدف تحسين سلامة استعمال الأدوية على مستوى الأنظمة الصحية.</p>
+   </article>
+   <article class="card">
+    <h3>4. الاختلاف في الاستجابة — Variabilité de la réponse</h3>
+    <p>قد تختلف الاستجابة البيولوجية بين الأفراد بسبب عوامل متعددة، مثل العمر، والوظائف الفسيولوجية، والاختلافات الوراثية، والبيئة. هذا مفهوم علمي عام وليس وسيلة لتحديد علاج أو جرعة لشخص.</p>
+   </article>
+   <article class="card">
+    <h3>5. علم الوراثة الدوائي — Pharmacogénétique</h3>
+    <p>يدرس كيف يمكن لبعض الاختلافات الجينية أن تؤثر في الإنزيمات أو البروتينات المرتبطة بالتعامل مع المواد والتأثر بها. وقد تؤثر المتغيرات الوراثية في الاستقلاب أو النقل أو الهدف الحيوي، لكنها لا تسمح وحدها باستنتاج قرار علاجي لشخص بعينه.</p>
+   </article>
+   <article class="card">
+    <h3>6. علم الأدوية الوبائي — Pharmacoépidémiologie</h3>
+    <p>يدرس استعمال الأدوية وتأثيراتها على مستوى مجموعات السكان، بالاعتماد على البيانات والمناهج الوبائية.</p>
+   </article>
+  </div>
+ </section>
+ <section class="card" style="margin-top:14px">
+  <h2>كيف ترتبط هذه المفاهيم؟</h2>
+  <div class="flow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;text-align:center">
+   <div class="card"><b>المادة</b><small>Substance</small></div>
+   <div class="card"><b>ADME</b><small>مسارها داخل الجسم</small></div>
+   <div class="card"><b>الهدف البيولوجي</b><small>Cible biologique</small></div>
+   <div class="card"><b>الاستجابة</b><small>Réponse biologique</small></div>
+   <div class="card"><b>المتابعة العلمية</b><small>Surveillance</small></div>
+  </div>
+  <p class="sub" style="margin-top:12px">هذا مخطط مفاهيمي مبسّط؛ العلاقات الحقيقية أعقد وتتأثر بعوامل كثيرة، ولا يمكن استخدامه للتنبؤ بنتيجة علاجية.</p>
+ </section>
+ <section class="card" style="margin-top:14px">
+  <h2>مصطلحات النشرة العلمية — Terminologie d’une notice</h2>
+  <p>تُستخدم المصطلحات التالية في قراءة الوثائق الطبية والعلمية، ويجب فهمها في سياقها الرسمي دون تحويلها إلى تعليمات للاستعمال:</p>
+  <ul>
+   <li><b>الاستطبابات — Indications:</b> الحالات التي تذكر الوثيقة أن المنتج مخصص لها وفق الترخيص.</li>
+   <li><b>الآثار غير المرغوبة — Effets indésirables:</b> آثار قد تظهر أثناء الاستعمال وتُقيّم ضمن معلومات السلامة.</li>
+   <li><b>موانع الاستعمال — Contre-indications:</b> حالات تحذّر فيها الوثيقة من الاستعمال.</li>
+   <li><b>الجرعات — Posologie:</b> معلومات سريرية يحددها المختصون والجهات التنظيمية؛ هذا المختبر لا يعرض جرعات ولا يحسبها.</li>
+   <li><b>آلية التأثير — Mécanisme d’action — Mechanism of action:</b> التفسير العلمي لكيفية حدوث تأثير بيولوجي.</li>
+   <li><b>الحرائك الدوائية — Pharmacocinétique — Pharmacokinetics (PK):</b> ما يفعله الجسم بالمادة.</li>
+   <li><b>الديناميكا الدوائية — Pharmacodynamie — Pharmacodynamics (PD):</b> ما تفعله المادة بالأنظمة الحيوية.</li>
+   <li><b>الإتاحة الحيوية — Biodisponibilité — Bioavailability:</b> الجزء الذي يصل إلى الدورة الدموية الجهازية دون تغيير.</li>
+   <li><b>نصف العمر — Demi-vie — Half-life:</b> زمن انخفاض الكمية أو التركيز إلى النصف ضمن نموذج محدد.</li>
+   <li><b>مانح رابطة هيدروجينية — Donneur de liaison hydrogène — Hydrogen-bond donor (HBD):</b> مجموعة قادرة على منح هيدروجين في رابطة هيدروجينية.</li>
+   <li><b>مستقبل رابطة هيدروجينية — Accepteur de liaison hydrogène — Hydrogen-bond acceptor (HBA):</b> ذرة ذات زوج إلكتروني مناسب لاستقبال رابطة هيدروجينية.</li>
+   <li><b>الكتلة الجزيئية — Masse moléculaire — Molecular weight (MW):</b> مجموع الكتل الذرية وفق الصيغة الجزيئية.</li>
+   <li><b>التوزع الدهني/المائي — Coefficient de partage — Partition coefficient (LogP):</b> وصف توزع الشكل غير المتأين بين طورين.</li>
+  </ul>
+ </section>
+ <div class="card" style="margin-top:14px;border-inline-start:4px solid var(--ac)">
+  <b>⚠️ حدود المختبر</b>
+  <p class="sub">كل ما في هذا القسم للتعلم وفهم المصطلحات فقط. لا يوصي بأدوية، ولا يحدد جرعات، ولا يشخّص حالات، ولا يحاكي تجربة علاج على إنسان. لا تستخدم محتواه لاتخاذ قرار صحي.</p>
+ </div>
+
+<section class="card" id="nova-ai-card" data-nt="1" aria-labelledby="nova-ai-title">
+ <div class="ai-head">
+  <div>
+   <h2 id="nova-ai-title">🤖 NOVA LAB AI — المساعد العلمي</h2>
+   <p class="sub">مساعد علمي متصل بالإنترنت عبر Groq، يستعين بالمحتوى التعليمي الموجود داخل المختبر.</p>
+  </div>
+  <span class="ai-status model-missing" id="nova-ai-status" role="status">غير متصل — يحتاج إعداد الخادم</span>
+ </div>
+ <div class="ai-meta" id="nova-ai-mode">سيُستخدم Groq عبر خادم آمن. عند تعذّر الاتصال، سيبقى البحث المحلي متاحاً.</div>
+ <div id="nova-ai-log" role="log" aria-live="polite" aria-label="محادثة المساعد">
+  <div class="ai-msg assistant">مرحباً! اسألني عن المفاهيم العلمية في المختبر. سأستخدم المراجع التعليمية المتاحة، وأوضح حدود المعلومات ومصادرها.</div>
+ </div>
+ <div class="ai-suggestions" aria-label="أسئلة مقترحة">
+  <button type="button" data-ai-q="ما الفرق بين الحرائك الدوائية والديناميكا الدوائية؟">الفرق بين PK وPD</button>
+  <button type="button" data-ai-q="ما وظيفة الإنزيمات في التفاعلات الحيوية؟">وظيفة الإنزيمات</button>
+  <button type="button" data-ai-q="كيف تتكون بنية الغشاء الخلوي؟">الغشاء الخلوي</button>
+  <button type="button" data-ai-q="ما المقصود بالأشكال الصيدلانية؟">الأشكال الصيدلانية</button>
+ </div>
+ <label for="nova-ai-input"><b>اكتب سؤالك العلمي</b></label>
+ <textarea id="nova-ai-input" rows="2" placeholder="مثال: اشرح لي الروابط الهيدروجينية..." data-nt="1"></textarea>
+ <div class="ai-actions">
+  <button class="btn" id="nova-ai-send" type="button">إرسال السؤال</button>
+  <button class="btn alt" id="nova-ai-clear" type="button">مسح المحادثة</button>
+ </div>
+ <div class="ai-warning">حدود السلامة: هذا مساعد تعليمي فقط. لا يقدم تشخيصاً أو علاجاً أو جرعات، ولا يشرح تصنيع الأدوية أو تحضير التركيبات أو كمياتها. لا تستخدمه لاتخاذ قرار صحي.</div>
+</section>
+
+</main>
+
+
+
+
+
+
+<footer>
+ مصادر القيم: مراجعات النشرة الدوائية في PubMed وStatPearls وDrugCentral للباراسيتامول؛ أما بقية الأدوية فقيمها تقريبية من معرفة عامة بعلم الأدوية ولم تُراجَع فرادى، فتحقّق منها من DrugBank أو DailyMed أو الصيدلاني قبل أي استعمال تعليمي جاد.
+ النموذج لا يتنبأ بفعالية أو سمّية دواء حقيقي، ولا يقدّم طريقة تصنيع.
+ مراجع تطوير المحتوى: كتاب الكيمياء الحيوية والبيولوجيا الجزيئية لدعم المفاهيم المتعلقة بالبروتينات والسكريات والشحميات والأغشية والإنزيمات والاستقلاب؛ وكتاب التركيبات الصيدلانية لفهم سياق الأشكال الصيدلانية وخواص المستحضرات فقط. لا ننسب إلى الكتابين معلومات دوائية أو سريرية لا يثبتانها، ولم تُنقل وصفات أو كميات أو خطوات تصنيع إلى الواجهة.
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const D={
+ para:{n:'باراسيتامول',en:'Paracetamol (Acetaminophen)',cls:'مسكّن وخافض للحرارة',ka:2.5,th:2,fh:.9,tg:'brain',col:'#ffb347',mech:'يخفّف الألم والحرارة بتأثير يُعتقد أنه مركزي في الدماغ عبر تثبيط تكوين البروستاغلاندينات.',el:'يُستقلب معظمه في الكبد ثم تُطرح نواتجه عبر الكلى.',se:'آمن عادة بالجرعات الموصى بها؛ الإفراط يضرّ الكبد.',ct:'لا تتجاوز الجرعة القصوى على العبوة، وانتبه لوجوده في أدوية الزكام المركّبة.'},
+ ibu:{n:'إيبوبروفين',en:'Ibuprofen',cls:'مضاد التهاب غير ستيرويدي (NSAID)',ka:1.8,th:2,fh:.95,tg:'site',col:'#ff7b7b',mech:'يثبّط إنزيمي COX-1 وCOX-2 فيقلّ إنتاج البروستاغلاندينات المسبّبة للألم والالتهاب والحمى.',el:'يُستقلب في الكبد وتُطرح نواتجه عبر الكلى.',se:'قد يهيّج المعدة ويؤثر في الكلى عند الإفراط أو الجفاف.',ct:'يُفضّل مع الطعام، ولا يناسب بعض المرضى (قرحة، ضعف كلوي) دون استشارة.'},
+ caf:{n:'الكافيين',en:'Caffeine',cls:'منبّه للجهاز العصبي',ka:4,th:5,fh:.95,tg:'brain',col:'#c68a4a',mech:'يحجب مستقبلات الأدينوزين في الدماغ فيقلّ الشعور بالنعاس.',el:'يُستقلب في الكبد (إنزيم CYP1A2) وتتفاوت سرعته بين الأشخاص.',se:'أرق وخفقان وقلق عند الإفراط.',ct:'الحساسية له تختلف كثيراً من شخص لآخر.'},
+ asa:{n:'أسبرين',en:'Aspirin',cls:'مضاد التهاب ومثبط لتجمع الصفائح',ka:2.2,th:3,fh:.9,tg:'site',col:'#e5a34b',mech:'يثبط إنزيمات COX؛ ويؤثر في الصفائح الدموية عبر تثبيط COX-1 بشكل غير عكوس.',el:'يُحوّل سريعاً في الجسم إلى الساليسيلات، ثم يُستقلب ويُطرح جزء منه عبر الكلى.',se:'قد يزيد خطر النزف وتهيّج المعدة.',ct:'معلومة تعليمية فقط؛ لا يُجرّب على الأشخاص، وله محاذير مهمة خصوصاً لدى صغار السن.'},
+ adr:{n:'أدرينالين',en:'Adrenaline (Epinephrine)',cls:'هرمون وناقل عصبي',ka:3,th:1.5,fh:.2,tg:'heart',col:'#dc7b54',mech:'ينشّط مستقبلات أدرينرجية مختلفة، فيؤثر في نشاط القلب وتوسّع بعض الممرات الهوائية.',el:'تتم إزالته سريعاً بواسطة إنزيمات مثل MAO وCOMT في أنسجة متعددة.',se:'قد يسبب تغيرات قوية في نبض القلب وضغط الدم.',ct:'ليس مادة للتجربة الذاتية؛ يُستخدم طبياً في حالات طارئة وتحت إشراف مختص.'},
+ vitc:{n:'فيتامين C',en:'Vitamin C (Ascorbic acid)',cls:'فيتامين ذائب في الماء',ka:1.4,th:2.5,fh:.1,tg:'gut',col:'#77c9a5',mech:'يساهم في تكوين الكولاجين ويعمل عاملاً مساعداً في تفاعلات إنزيمية ومضاداً للأكسدة.',el:'يُنقل عبر الأمعاء، وتُنظّم الكلى مستواه وتطرح الفائض.',se:'الكميات العالية قد تسبب اضطرابات هضمية لدى بعض الأشخاص.',ct:'المخطط تعليمي ولا يمثل امتصاصاً أو تركيزاً حقيقياً.'},
+ gluc:{n:'الغلوكوز',en:'Glucose',cls:'مادة غذائية ومصدر للطاقة',ka:1.7,th:2,fh:.05,tg:'site',col:'#e4c35c',mech:'تستخدم الخلايا الغلوكوز لإنتاج الطاقة، ويساعد الإنسولين على تنظيم دخوله إلى خلايا عديدة.',el:'تستهلكه الأنسجة وتخزّن الكبد جزءاً منه على هيئة غليكوجين؛ وتنظّم الهرمونات مستواه.',se:'اضطراب مستوى سكر الدم قد يكون خطيراً.',ct:'ليس دواءً في هذه المحاكاة؛ لا تستخدم النموذج لتقدير سكر الدم أو علاجه.'},
+ amo:{n:'أموكسيسيلين',en:'Amoxicillin',cls:'مضاد حيوي (بنسلين)',ka:1.6,th:1.3,fh:.2,tg:'lungs',col:'#6fcf97',mech:'يمنع البكتيريا من بناء جدارها الخلوي فتموت.',el:'يُطرح معظمه عبر الكلى دون تغيير كبير.',se:'اضطراب هضمي، وحساسية عند بعضهم.',ct:'لا يعالج الفيروسات، ويُتمّ الكورس كما يصفه الطبيب.'},
+ met:{n:'ميتفورمين',en:'Metformin',cls:'خافض لسكر الدم (السكري من النوع 2)',ka:.9,th:6,fh:0,tg:'liver',col:'#8ab4ff',mech:'يقلّل إنتاج الكبد للغلوكوز ويحسّن استجابة الجسم للإنسولين.',el:'لا يُستقلب في الكبد تقريباً، ويُطرح عبر الكلى كما هو.',se:'اضطراب هضمي، ونادراً حماض لاكتيكي عند ضعف الكلى.',ct:'يُصرف بوصفة ويُراقَب عمل الكلى.'}};
+const ORG={brain:'الدماغ: مركز الإحساس والتحكم.',lungs:'الرئتان: تبادل الغازات.',heart:'القلب: يضخّ الدم الذي ينقل الدواء إلى كل الأعضاء.',liver:'الكبد: يستقلب معظم الأدوية (يحوّلها إلى مواد أسهل في الطرح).',stomach:'المعدة: يمرّ منها الدواء، وسرعة تفريغها تؤثر في بدء الامتصاص.',kidneys:'الكليتان: تطرحان الدواء أو نواتجه في البول.',gut:'الأمعاء الدقيقة: موضع امتصاص معظم الأدوية إلى الدم.',site:'موضع الألم أو الالتهاب: هدف مثل الإيبوبروفين.'};
+const ORGAN_CONTEXT={
+ brain:['الدماغ ينظم الحركة والذاكرة والإحساس. من أمثلة الحالات التي يدرسها الطب: الصداع النصفي واضطرابات النوم. هذه أمثلة تعليمية وليست أداة للتشخيص.','Le cerveau participe au mouvement, à la mémoire et aux sensations. Exemples étudiés en médecine : migraine et troubles du sommeil. Ces exemples sont pédagogiques et ne permettent pas un diagnostic.','الوظيفة العصبية','التغيرات في الإشارات','التقييم الطبي'],
+ lungs:['الرئتان مسؤولتان عن تبادل الأكسجين وثاني أكسيد الكربون. يدرس الطب حالات مثل الربو والتهاب القصبات لفهم تغير وظيفة الممرات الهوائية.','Les poumons assurent les échanges d’oxygène et de dioxyde de carbone. Des maladies comme l’asthme et la bronchite sont étudiées pour comprendre les modifications des voies respiratoires.','تبادل الغازات','الممرات الهوائية','وظيفة التنفس'],
+ heart:['القلب يضخ الدم عبر الأوعية. من الموضوعات الطبية المرتبطة به اضطرابات النظم وارتفاع ضغط الدم، وهي حالات تحتاج إلى تقييم مختص.','Le cœur propulse le sang dans les vaisseaux. Les troubles du rythme et l’hypertension font partie des sujets étudiés et nécessitent une évaluation professionnelle.','ضخ الدم','الأوعية الدموية','الدورة الدموية'],
+ liver:['الكبد يشارك في الاستقلاب وتنظيم مواد عديدة في الجسم. يدرس الطب التهاب الكبد والتشحم الكبدي لفهم تغير وظائفه.','Le foie participe au métabolisme et à la régulation de nombreuses substances. L’hépatite et la stéatose hépatique sont étudiées pour comprendre les changements de ses fonctions.','الاستقلاب','تنظيم المواد','وظائف الكبد'],
+ stomach:['المعدة تساعد على خلط الطعام وبدء هضمه. من الحالات التي يدرسها الطب الارتجاع المعدي المريئي وقرحة المعدة.','L’estomac mélange les aliments et commence leur digestion. Le reflux gastro-œsophagien et l’ulcère gastrique font partie des troubles étudiés.','الهضم','حركة المعدة','سلامة الغشاء المخاطي'],
+ kidneys:['الكليتان ترشحان الدم وتساهمان في توازن الماء والأملاح. يدرس الطب القصور الكلوي والحصى لفهم اضطراب هذه الوظائف.','Les reins filtrent le sang et contribuent à l’équilibre hydrique et minéral. L’insuffisance rénale et les calculs sont étudiés pour comprendre les perturbations de ces fonctions.','ترشيح الدم','توازن السوائل','طرح الفضلات'],
+ gut:['الأمعاء تهضم الطعام وتمتص المغذيات والماء. من الحالات التي يدرسها الطب التهاب الأمعاء واضطرابات الامتصاص.','Les intestins digèrent les aliments et absorbent les nutriments et l’eau. Les maladies inflammatoires intestinales et les troubles de l’absorption font partie des sujets étudiés.','الهضم','الامتصاص الغذائي','حركة الأمعاء'],
+ site:['الألم والالتهاب استجابتان بيولوجيتان معقدتان قد ترتبطان بأسباب مختلفة. لا يمكن تحديد السبب من موضع الألم وحده.','La douleur et l’inflammation sont des réponses biologiques complexes pouvant avoir différentes causes. Leur origine ne peut pas être déterminée à partir de la seule localisation.','الإحساس بالألم','الاستجابة الالتهابية','تحديد السبب طبياً']
+};
+function updateOrganContext(id){const d=ORGAN_CONTEXT[id]||ORGAN_CONTEXT.brain;$('organ-context-text').textContent=d[0];$('organ-context-tags').innerHTML=d.slice(2).map(x=>'<span>'+x+'</span>').join('')}
+
+let cur='para',dose=1,t=0,timer=null,activeExtra=null;
+const TMAX=12,pos={};
+const pk=(d,x)=>{const ke=Math.LN2/d.th,ka=d.ka;return ka/(ka-ke)*(Math.exp(-ke*x)-Math.exp(-ka*x))};
+const fmax=d=>{let m=0;for(let x=0;x<=TMAX;x+=.02)m=Math.max(m,pk(d,x));return m};
+const conc=(d,x)=>dose*pk(d,x)/fmax(d);
+const eff=c=>100*c/(c+.5);
+const svg=$('bd');
+// Anatomical view selector: organs, anterior muscles, posterior muscles.
+function setAnatomyView(view){
+ $('organ-layer').style.display=view==='organs'?'':'none';
+ $('muscles-front').style.display=view==='front'?'':'none';
+ $('muscles-back').style.display=view==='back'?'':'none';
+ [['organs','view-organs'],['front','view-front'],['back','view-back']].forEach(([v,id])=>$(id).setAttribute('aria-pressed',String(view===v)));
+ $('sel').textContent=view==='organs'?'منظور الأعضاء: اضغط على عضو لمعرفة دوره ويمكنك سحبه.':view==='front'?'المنظور الأمامي: اضغط على مجموعة عضلية لعرض وظيفتها.':'المنظور الخلفي: اضغط على مجموعة عضلية لعرض وظيفتها.';
+}
+$('view-organs').onclick=()=>setAnatomyView('organs');
+$('view-front').onclick=()=>setAnatomyView('front');
+$('view-back').onclick=()=>setAnatomyView('back');
+svg.addEventListener('click',e=>{const m=e.target.closest('.muscle');if(!m)return;$('sel').textContent=m.dataset.muscle+' — '+m.dataset.info;$('organ-context-text').textContent=m.dataset.info;$('organ-context-tags').innerHTML='<span>تشريح سطحي تعليمي</span><span>وظيفة حركية</span><span>ليس تقييماً طبياً</span>'});
+// ---- drug UI
+Object.keys(D).forEach(k=>{const b=document.createElement('button');b.textContent=D[k].n;b.setAttribute('aria-pressed',k==cur);b.onclick=()=>{activeExtra=null;restoreDrugSimulationControls();cur=k;[...$('dr').children,...$('extra-drugs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));stop();t=0;$('tm').value=0;info();draw()};$('dr').appendChild(b)});
+[.5,1,1.5,2].forEach(v=>{const b=document.createElement('button');b.textContent=v+'×';b.setAttribute('aria-pressed',v==1);b.onclick=()=>{dose=v;[...$('ds').children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};$('ds').appendChild(b)});
+function info(){const d=D[cur],ke=Math.LN2/d.th,tm=Math.log(d.ka/ke)/(d.ka-ke);
+ $('info').innerHTML='<h2>'+d.n+' <small style="color:var(--mu);font-weight:400;direction:ltr;display:inline-block">'+d.en+'</small></h2><div class="kv"><b>الصنف</b><span>'+d.cls+'</span><b>آلية العمل</b><span>'+d.mech+'</span><b>الطرح</b><span>'+d.el+'</span><b>معاملات النموذج</b><span>زمن تناقص افتراضي = '+d.th+' ساعة؛ وذروة النموذج بعد ≈ '+tm.toFixed(1)+' ساعة. ليست قيماً حركية دوائية موثقة.</span><b>آثار جانبية</b><span>'+d.se+'</span><b>تنبيه</b><span>'+d.ct+'</span></div>'}
+// ---- chart
+function draw(){
+ if(activeExtra){
+  // نفس البنية الرياضية للمنحنى الأول، لكن بمعاملات تعليمية افتراضية موحّدة
+  // لا تمثل الحرائك الدوائية لأي مادة حقيقية.
+  const model={ka:2.2,th:4};
+  const cv=$('ch'),r=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*r;cv.height=H*r;
+  const g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);
+  const cs=getComputedStyle(document.documentElement);
+  const tx=cs.getPropertyValue('--tx').trim()||'#000';
+  const mu=cs.getPropertyValue('--mu').trim()||'#666';
+  const L=36,B=26,T=10,R=8,pw=W-L-R,ph=H-B-T,YM=2.6;
+  const X=x=>L+x/TMAX*pw,Y=y=>T+ph-y/YM*ph;
+
+  // استعمال الدوال نفسها للمنحنى الأول: pk و fmax و conc و eff.
+  // نستخدم جرعة/مستوى افتراضياً بلا وحدات، وليس كمية دوائية.
+  const basePeak=fmax(model);
+  const modelConc=x=>dose*pk(model,x)/basePeak;
+
+  // تحديد قمة المنحنى ثم نقطة مرجعية توضيحية على الجزء الهابط.
+  let peakX=0,peakValue=0;
+  for(let x=0;x<=TMAX;x+=.01){
+   const v=modelConc(x);
+   if(v>peakValue){peakValue=v;peakX=x;}
+  }
+  let guideX=TMAX;
+  for(let x=peakX+.01;x<=TMAX;x+=.01){
+   if(modelConc(x)<=peakValue*.5){guideX=x;break;}
+  }
+  const guideValue=modelConc(guideX);
+
+  // المجال الأخضر للمؤشر التوضيحي، والأحمر للمؤشر الأعلى.
+  const greenLow=.20*dose,greenHigh=.75*dose,redLow=.85*dose;
+  g.fillStyle='rgba(31,157,85,.20)';
+  g.fillRect(L,Y(greenHigh),pw,Y(greenLow)-Y(greenHigh));
+  g.fillStyle='rgba(214,69,69,.18)';
+  g.fillRect(L,T,pw,Y(redLow)-T);
+
+  // المحاور والعلامات.
+  g.strokeStyle=mu;g.lineWidth=1;g.beginPath();
+  g.moveTo(L,T);g.lineTo(L,T+ph);g.lineTo(L+pw,T+ph);g.stroke();
+  g.fillStyle=mu;g.font='11px Cairo,Tahoma,sans-serif';g.textAlign='center';
+  for(let h=0;h<=TMAX;h+=2)g.fillText(h,X(h),H-8);
+
+  // منحنى واحد متصل: صعود إلى القمة الحمراء ثم هبوط إلى المجال الأخضر.
+  const grad=g.createLinearGradient(X(0),Y(0),X(TMAX),Y(modelConc(TMAX)));
+  grad.addColorStop(0,'#6aa9df');
+  grad.addColorStop(Math.min(1,peakX/TMAX),'#d64545');
+  grad.addColorStop(Math.min(1,guideX/TMAX),'#1f9d55');
+  grad.addColorStop(1,'#1f9d55');
+  g.strokeStyle=grad;g.lineWidth=3;g.beginPath();
+  for(let x=0;x<=TMAX;x+=.06){
+   const y=modelConc(x);
+   if(x===0)g.moveTo(X(x),Y(y));else g.lineTo(X(x),Y(y));
+  }
+  g.stroke();
+
+  // تسميات القمة والمؤشر التوضيحي.
+  g.textAlign='right';g.font='10px Cairo,Tahoma,sans-serif';
+  g.fillStyle='#d64545';g.fillText('المؤشر الأعلى',X(peakX)-7,Y(peakValue)-9);
+  g.fillStyle='#1f9d55';g.fillText('المؤشر التوضيحي',X(guideX)-7,Y(guideValue)+15);
+  g.textAlign='left';
+  g.fillStyle='#d64545';g.fillText('منطقة المؤشر الأعلى',L+5,T+12);
+  g.fillStyle='#1f9d55';g.fillText('منطقة المؤشر التوضيحي',L+5,Y(greenHigh)-5);
+
+  // نقطة واحدة فقط، ومكانها محسوب من الدالة نفسها حتى تبقى على الخط تماماً.
+  const c=modelConc(t);
+  g.setLineDash([3,3]);g.strokeStyle=mu;g.lineWidth=1;g.beginPath();
+  g.moveTo(X(t),T);g.lineTo(X(t),T+ph);g.stroke();g.setLineDash([]);
+  g.beginPath();g.arc(X(t),Y(c),7,0,Math.PI*2);g.fillStyle='#fff';g.fill();
+  g.beginPath();g.arc(X(t),Y(c),4.5,0,Math.PI*2);
+  g.fillStyle=t<=peakX?'#d64545':(c>=greenLow&&c<=greenHigh?'#1f9d55':'#e6a23c');
+  g.fill();
+
+  const relative=peakValue>0?c/peakValue:0;
+  $('tl').textContent=t.toFixed(1)+' وحدة زمن افتراضية';
+  $('ef').style.width=Math.max(0,Math.min(100,eff(relative)*100))+'%';
+  $('ep').textContent=Math.round(eff(relative)*100)+'%';
+  $('ef').style.background=(c>=redLow)?'var(--no)':'var(--ok)';
+  let band=c>=redLow?'داخل المنطقة الحمراء للمؤشر الأعلى':(c>=greenLow&&c<=greenHigh?'داخل المنطقة الخضراء للمؤشر التوضيحي':'خارج نطاقي العرض التوضيحيين');
+  $('st').textContent='المؤشر النسبي: '+relative.toFixed(2)+' — '+band+'. نموذج تعليمي اصطناعي موحّد لا يمثل تركيز المادة أو سميتها أو فعاليتها.';
+  return;
+ }
+ const d=D[cur],cv=$('ch'),r=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);
+ const cs=getComputedStyle(document.documentElement),tx=cs.getPropertyValue('--tx').trim()||'#000',mu=cs.getPropertyValue('--mu').trim()||'#666';
+ const L=36,B=26,T=10,R=8,pw=W-L-R,ph=H-B-T,YM=2.6,X=x=>L+x/TMAX*pw,Y=c=>T+ph-c/YM*ph;
+ g.fillStyle='rgba(31,157,85,.16)';g.fillRect(L,Y(1.5),pw,Y(.5)-Y(1.5));
+ g.fillStyle='rgba(214,69,69,.14)';g.fillRect(L,T,pw,Y(1.5)-T);
+ g.strokeStyle=mu;g.lineWidth=1;g.beginPath();g.moveTo(L,T);g.lineTo(L,T+ph);g.lineTo(L+pw,T+ph);g.stroke();
+ g.fillStyle=mu;g.font='11px Cairo,Tahoma,sans-serif';g.textAlign='center';for(let h=0;h<=TMAX;h+=2)g.fillText(h,X(h),H-8);
+ g.textAlign='right';g.fillText(window.__tr?window.__tr('مؤشر أعلى'):'مؤشر أعلى',L+pw-2,Y(1.5)-4);g.fillText(window.__tr?window.__tr('مجال توضيحي'):'مجال توضيحي',L+pw-2,Y(.5)-4);
+ g.strokeStyle=d.col;g.lineWidth=3;g.beginPath();for(let x=0;x<=TMAX;x+=.1){const c=conc(d,x);x?g.lineTo(X(x),Y(c)):g.moveTo(X(x),Y(c))}g.stroke();
+ const c=conc(d,t);g.fillStyle=tx;g.beginPath();g.arc(X(t),Y(c),5,0,7);g.fill();g.strokeStyle=tx;g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(X(t),T);g.lineTo(X(t),T+ph);g.stroke();g.setLineDash([]);
+ paint(c)}
+// ---- organs
+function paint(c){const d=D[cur],a={},k=d.ka,e=eff(c)/100;
+ a.stomach=Math.exp(-2*k*t)*dose/1.2;a.gut=Math.min(1,Math.exp(-k*t)*(1-Math.exp(-2*k*t))*1.8*dose/1.2);
+ a.heart=Math.min(1,c/1.5);a.liver=Math.min(1,d.fh*c/1.2+.05);a.kidneys=Math.min(1,(1-d.fh+.15)*c/1.2);
+ a.brain=.1*c;a.lungs=.1*c;a.site=.12;a[d.tg]=Math.max(a[d.tg]||0,e);
+ Object.keys(a).forEach(id=>{const g=$('o-'+id),v=Math.max(0,Math.min(1,a[id]));g.style.opacity=.45+.55*v;g.style.filter=v>.12?'drop-shadow(0 0 '+(3+v*12)+'px '+d.col+')':'none'});
+ $('tl').textContent=t.toFixed(1)+' ساعة';$('ef').style.width=Math.min(100,e*100)+'%';$('ep').textContent=Math.round(e*100)+'%';
+ const hi=c>1.5;$('ef').style.background=hi?'var(--no)':'var(--ok)';
+ $('st').textContent=c<.05?'لم يبدأ العرض الافتراضي بعد.':hi?'⚠️ مؤشر العرض مرتفع؛ لا يمثل ذلك خطراً أو تركيزاً طبياً حقيقياً.':c<.5?'المؤشر دون المجال الرسومي الافتراضي.':'المؤشر ضمن المجال الرسومي الافتراضي.'}
+// ---- play
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ تشغيل'}
+$('play').onclick=()=>{if(timer){stop();return}if(t>=TMAX)t=0;$('play').textContent='⏸ إيقاف';timer=setInterval(()=>{t=Math.min(TMAX,t+.05);$('tm').value=t;draw();if(t>=TMAX)stop()},50)};
+$('tm').oninput=e=>{stop();t=+e.target.value;draw()};
+// ---- drag organs
+let dg=null;
+const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.drag');if(!g)return;const p=pt(e);dg={g,x:p.x,y:p.y,ox:(pos[g.id]||[0,0])[0],oy:(pos[g.id]||[0,0])[1],m:0};try{g.setPointerCapture(e.pointerId)}catch(_){}});
+svg.addEventListener('pointermove',e=>{if(!dg)return;const p=pt(e),dx=p.x-dg.x,dy=p.y-dg.y;dg.m+=Math.abs(dx)+Math.abs(dy);pos[dg.g.id]=[dg.ox+dx,dg.oy+dy];dg.g.setAttribute('transform','translate('+pos[dg.g.id][0]+' '+pos[dg.g.id][1]+')');dg.x=p.x;dg.y=p.y;dg.ox=pos[dg.g.id][0];dg.oy=pos[dg.g.id][1]});
+const up=()=>{if(dg&&dg.m<6){const id=dg.g.id.slice(2);$('sel').textContent=ORG[id];updateOrganContext(id)}dg=null};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>{dg=null});
+$('reset').onclick=()=>{Object.keys(pos).forEach(k=>{$(k).removeAttribute('transform');delete pos[k]})};
+
+// ---- active-ingredient library (effects only; no manufacturing info)
+const LIB=[
+['باراسيتامول','Paracetamol','مسكّن وخافض للحرارة','الألم والالتهاب','يخفف الألم والحمى بتأثير مركزي، وليس مضاد التهاب قوياً.','الإفراط يضر الكبد؛ التزم بالحد المكتوب على العبوة.','para'],
+['إيبوبروفين','Ibuprofen','مضاد التهاب غير ستيرويدي','الألم والالتهاب','يثبّط إنزيمي COX فيقلّ تكوّن البروستاغلاندينات، فيخفّ الألم والالتهاب والحمى.','قد يهيّج المعدة ويضر الكلى عند الإفراط أو الجفاف.','ibu'],
+['أسبرين','Aspirin (Acetylsalicylic acid)','مضاد التهاب ومضاد لتجمّع الصفيحات','الألم والالتهاب','يثبّط COX، ويقلّل بجرعات منخفضة يصفها الطبيب تجمّع الصفيحات وتكوّن الجلطات.','قد يسبب نزفاً هضمياً؛ لا يُعطى للأطفال والمراهقين المصابين بعدوى فيروسية بسبب خطر متلازمة راي.',null],
+['أموكسيسيلين','Amoxicillin','مضاد حيوي (بنسلين)','العدوى','يمنع البكتيريا من بناء جدارها الخلوي فتموت.','لا يعالج الفيروسات، ويمنع استعماله عند حساسية البنسلين.','amo'],
+['ميتفورمين','Metformin','خافض لسكر الدم','الغدد والتمثيل الغذائي','يقلّل إنتاج الكبد للغلوكوز ويحسّن استجابة الجسم للإنسولين.','يتطلب مراقبة عمل الكلى.','met'],
+['إنسولين','Insulin','هرمون (يُعطى بالحقن)','الغدد والتمثيل الغذائي','يُدخل الغلوكوز إلى الخلايا فينخفض سكر الدم.','الجرعة الزائدة تسبب هبوط سكر خطيراً.',null],
+['ليفوثيروكسين','Levothyroxine','هرمون الدرقية الصناعي','الغدد والتمثيل الغذائي','يعوّض نقص هرمون الغدة الدرقية وينظّم معدل الأيض.','تُضبط الجرعة بتحليل دم؛ الزيادة تسبب خفقاناً وتعرقاً.',null],
+['أوميبرازول','Omeprazole','مثبّط مضخة البروتون','الهضم','يقلّل إفراز حمض المعدة بتثبيط مضخة H⁺/K⁺ في خلايا المعدة.','الاستعمال الطويل يحتاج متابعة طبية.',null],
+['لوراتادين','Loratadine','مضاد هيستامين','الحساسية والتنفس','يحجب مستقبلات الهيستامين H1 فيخفف العطاس والرشح وحكة الحساسية، وغالباً دون نعاس شديد.','قد يسبب صداعاً أو جفاف الفم.',null],
+['سالبيوتامول','Salbutamol (Albuterol)','موسّع قصبات','الحساسية والتنفس','ينبّه مستقبلات بيتا-2 فترتخي عضلات القصبات ويتسع مجرى الهواء.','قد يسبب رجفة وخفقاناً؛ تكرار الحاجة إليه يستدعي مراجعة الطبيب.',null],
+['أتورفاستاتين','Atorvastatin','ستاتين','القلب والدورة','يثبّط إنزيم HMG-CoA reductase في الكبد فينخفض الكوليسترول الضار.','قد يسبب ألماً عضلياً؛ يحتاج متابعة.',null],
+['أملوديبين','Amlodipine','حاصر قنوات الكالسيوم','القلب والدورة','يرخي جدران الأوعية الدموية فينخفض ضغط الدم.','قد يسبب تورماً في الكاحلين وصداعاً.',null],
+['فيتامين C','Vitamin C','فيتامين ذائب في الماء','التغذية والتمثيل الغذائي','يساهم في تكوين الكولاجين ويعمل مضاداً للأكسدة.','المحاكاة لا تمثل امتصاصاً أو تركيزاً حقيقياً.','vitc'],
+['الغلوكوز','Glucose','مادة غذائية ومصدر للطاقة','التغذية والتمثيل الغذائي','تستخدمه الخلايا لإنتاج الطاقة وينظّم الإنسولين دخوله إلى خلايا عديدة.','ليس دواءً ولا تستخدم المحاكاة لتقدير سكر الدم أو علاجه.','gluc'],
+['أدرينالين','Adrenaline (Epinephrine)','هرمون وناقل عصبي','القلب والدورة','ينشّط مستقبلات أدرينرجية ويؤثر في نشاط القلب وبعض الممرات الهوائية.','مادة ذات تأثير قوي؛ لا تُجرّب على الأشخاص.','adr'],
+['أسبرين','Aspirin','مضاد التهاب ومثبط لتجمع الصفائح','القلب والدورة','يثبط إنزيمات COX ويؤثر في وظيفة الصفائح الدموية.','قد يزيد خطر النزف؛ لا يُجرّب على الأشخاص.','asa'],
+['الكافيين','Caffeine','منبّه للجهاز العصبي','الجهاز العصبي','يحجب مستقبلات الأدينوزين في الدماغ فيقلّ الشعور بالنعاس.','أرق وخفقان وقلق عند الإفراط.','caf']];
+
+// Additional active-substance entries use the same interactive controls and chart.
+// The curve is intentionally a dimensionless teaching illustration, not pharmacokinetics.
+const EXTRA_LIBRARY_KEYS = new Set(['إنسولين','ليفوثيروكسين','أوميبرازول','لوراتادين','سالبيوتامول','أتورفاستاتين','أملوديبين']);
+const extraDrugEntries = LIB.filter(item => EXTRA_LIBRARY_KEYS.has(item[0]));
+extraDrugEntries.forEach(item => {
+ const b=document.createElement('button');
+ b.type='button'; b.textContent=item[0]; b.setAttribute('aria-pressed','false');
+ b.onclick=()=>{
+  stop(); activeExtra=item; t=0; $('tm').value=0;
+  [...$('dr').children,...$('extra-drugs').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('info').innerHTML='';
+  const h=document.createElement('h2'); h.textContent=item[0]+' — '+item[1]; $('info').appendChild(h);
+  const box=document.createElement('div'); box.className='kv';
+  [['التصنيف العلمي',item[2]],['المجال الحيوي المرتبط بالدراسة',item[3]],['الفكرة العلمية العامة',item[4]],['ملاحظة السلامة',item[5]]].forEach(([k,v])=>{const a=document.createElement('b');a.textContent=k;const z=document.createElement('span');z.textContent=v;box.append(a,z)});
+  $('info').appendChild(box);
+  const note=document.createElement('p'); note.className='sub';
+  note.textContent='المنحنى الثاني يستخدم البنية الرياضية نفسها للمنحنى الأول (صعود ثم قمة ثم هبوط) بمعاملات تعليمية افتراضية موحّدة؛ لا يمثل تركيز هذه المادة أو امتصاصها أو طرحها أو استجابة جسم إنسان.';
+  $('info').appendChild(note);
+  $('st').textContent='منحنى تعليمي توضيحي — لا يُستخدم لاتخاذ قرار صحي أو لتقدير تركيز دوائي.';
+  draw();
+ };
+ $('extra-drugs').appendChild(b);
+});
+function restoreDrugSimulationControls(){ $('tm').disabled=false; $('play').disabled=false; $('ch').style.display=''; $('ds').style.display=''; }
+
+const BIOCHEM={
+ vitc:{formula:'C₆H₈O₆',mass:'176.12 g/mol',detail:'فيتامين ذائب في الماء. يعمل عاملاً مساعداً لإنزيمات هيدروكسلة البرولين واللايسين أثناء نضج الكولاجين، ويسهم في امتصاص الحديد غير الهيمي. قد يؤدي النقص الشديد والمطوّل إلى الإسقربوط.'},
+ gluc:{formula:'C₆H₁₂O₆',mass:'180.16 g/mol',detail:'سكر أحادي يدخل مسار التحلل السكري Glycolysis الذي ينتج البيروفات ويسهم في توليد ATP. تعتمد كريات الدم الحمراء على التحلل السكري، ويعبر الغلوكوز إلى الدماغ عبر نواقل GLUT؛ ويسهم الإنسولين والغلوكاغون في تنظيم توازن الغلوكوز.'},
+ caf:{formula:'C₈H₁₀N₄O₂',mass:'194.19 g/mol',detail:'ينتمي إلى الميثيل زانثينات. يعمل في الظروف المعتادة أساساً كمناهض لمستقبلات الأدينوزين A₁ وA₂A، ما يغيّر الإشارات المرتبطة باليقظة والنوم. يُستقلب أساساً في الكبد، ويشارك CYP1A2 في استقلابه.'}
+};
+let sysF='الكل';
+function libR(){const S=['الكل',...new Set(LIB.map(l=>l[3]))],f=$('lf');f.innerHTML='';
+ S.forEach(s=>{const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed',s==sysF);b.onclick=()=>{sysF=s;libR()};f.appendChild(b)});
+ $('lg').innerHTML=LIB.filter(l=>sysF=='الكل'||l[3]==sysF).map(l=>{const b=l[6]&&BIOCHEM[l[6]];return '<article class="lc"><h3>'+l[0]+' <small>'+l[1]+'</small></h3><div class="tag">'+l[2]+' • '+l[3]+'</div>'+(b?'<p><b>الصيغة الجزيئية:</b> <span dir="ltr">'+b.formula+'</span> · <b>الكتلة المولية:</b> <span dir="ltr">'+b.mass+'</span></p><p><b>الأساس الكيميائي الحيوي:</b> '+b.detail+'</p>':'')+'<p><b>أثره في الجسم:</b> '+l[4]+'</p><p><b>تنبيه:</b> '+l[5]+'</p>'+(l[6]?'<button class="btn" data-k="'+l[6]+'">▶ جرّبه في المحاكاة</button>':'<span class="sub">غير مدرج في المحاكاة بعد</span>')+'</article>'}).join('')}
+$('lg').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;activeExtra=null;restoreDrugSimulationControls();cur=k;[...$('dr').children,...$('extra-drugs').children].forEach((x,i)=>x.setAttribute('aria-pressed',Object.keys(D)[i]==k));stop();t=0;$('tm').value=0;info();tab(1)};
+// ---- tabs
+$('t-sim').onclick=()=>tab(1);$('t-mol').onclick=()=>tab(2);$('t-lib').onclick=()=>tab(3);$('t-class').onclick=()=>tab(4);
+function tab(n){['p1','p2','p3','p4'].forEach((p,i)=>$(p).hidden=n!=i+1);['t-sim','t-mol','t-lib','t-class'].forEach((b,i)=>$(b).setAttribute('aria-pressed',n==i+1));if(n==1)draw();else if(n==2)calc();else if(n==3)libR()}
+// ---- molecule designer
+const F=[['حلقة بنزين','C₆H₄',76,2.0,0,0,'هيكل دهني مستوٍ؛ يزيد قدرة الجزيء على عبور الأغشية ويرتبط بجيوب كارهة للماء في الهدف.'],['هيدروكسيل','OH',17,-.67,1,1,'يزيد الذوبان في الماء ويكوّن روابط هيدروجينية مع الهدف، وهو موضع شائع للاستقلاب والطرح.'],['أسيتاميدو','NHCOCH₃',58,-.97,1,2,'رابطة أميدية مستقرة نسبياً، تزيد القطبية وتشارك في الروابط الهيدروجينية.'],['ميثيل','CH₃',15,.5,0,0,'يزيد الدهنية قليلاً ويؤثر في شكل الجزيء وملاءمته للهدف.'],['أيزوبيوتيل','C₄H₉',57,1.9,0,0,'سلسلة دهنية تزيد الدهنية والارتباط بالجيوب الكارهة للماء.'],['حمض بروبيونيك','CH(CH₃)COOH',73,.07,1,2,'مجموعة حمضية تتأين في الجسم؛ شائعة في مضادات الالتهاب، تزيد الذوبان لكنها تقلل العبور عبر الأغشية.'],['كربوكسيل','COOH',45,-.26,1,2,'مجموعة حمضية تتأين عند pH الجسم؛ تزيد الذوبان وترتبط جيداً بالأهداف الموجبة.'],['أمين','NH₂',16,-1,2,1,'مجموعة قاعدية تتأين غالباً في الجسم؛ تزيد الذوبان وكثيراً ما ترتبط بالمستقبلات.'],['أميد','CONH₂',44,-1.1,2,2,'رابطة قطبية مستقرة تشبه رابطة البروتينات وتكوّن روابط هيدروجينية.'],['ميثوكسي','OCH₃',31,-.02,0,1,'يعدّل الدهنية ويؤثر في الاستقلاب (قد يُنزع في الكبد).'],['كلور','Cl',35.5,.71,0,0,'ذرة هالوجين تزيد الدهنية وقد تبطئ الاستقلاب.'],['فلور','F',19,.14,0,0,'ذرة صغيرة تزيد ثبات الجزيء أمام الاستقلاب وقد تحسّن الارتباط بالهدف.']];
+let ch=[],uid=0;const mol=$('mol');
+F.forEach((f,i)=>{const b=document.createElement('button');b.innerHTML=f[0]+' <small>'+f[1]+'</small>';b.onclick=()=>add(i);$('pal').appendChild(b)});
+// Natural materials are mixtures: each entry displays one documented representative constituent, not a fictitious single molecule for the whole plant/oil.
+const NATURAL=[
+ {ar:'زيت النعناع',fr:'Huile de menthe poivrée',part:'المكوّن المعروض: المنثول',partFr:'Constituant affiché : menthol',compound:'Menthol',formula:'C₁₀H₂₀O',cid:'1254'},
+ {ar:'زيت اللافندر',fr:'Huile essentielle de lavande',part:'المكوّن المعروض: اللينالول',partFr:'Constituant affiché : linalol',compound:'Linalool',formula:'C₁₀H₁₈O',cid:'6549'},
+ {ar:'القرنفل',fr:'Clou de girofle',part:'المكوّن المعروض: الأوجينول',partFr:'Constituant affiché : eugénol',compound:'Eugenol',formula:'C₁₀H₁₂O₂',cid:'3314'},
+ {ar:'الكركم',fr:'Curcuma',part:'المكوّن المعروض: الكركمين',partFr:'Constituant affiché : curcumine',compound:'Curcumin',formula:'C₂₁H₂₀O₆',cid:'969516'},
+ {ar:'إكليل الجبل',fr:'Romarin',part:'المكوّن المعروض: 1,8-سينِيول',partFr:'Constituant affiché : 1,8-cinéole',compound:'1,8-Cineole',formula:'C₁₀H₁₈O',cid:'2758'},
+ {ar:'البابونج',fr:'Camomille',part:'المكوّن المعروض: الأبيجينين',partFr:'Constituant affiché : apigénine',compound:'Apigenin',formula:'C₁₅H₁₀O₅',cid:'5280443'}
+];
+const naturalHeading=document.createElement('div');naturalHeading.className='natural-title';naturalHeading.textContent='مواد طبيعية — زيوت ونباتات (جزيئات ممثّلة)';$('pal').appendChild(naturalHeading);
+NATURAL.forEach((item,index)=>{const b=document.createElement('button');b.innerHTML=item.ar+' <small>'+item.compound+'</small>';b.title='إضافة البنية الجزيئية للمكوّن الممثّل';b.onclick=()=>addNatural(index);$('pal').appendChild(b)});
+function addNatural(index){
+ const item=NATURAL[index];const cardW=230,cardH=290,cols=Math.max(1,Math.floor((mol.clientWidth-16)/cardW)),n=ch.length,row=Math.floor(n/cols),col=n%cols;
+ ch.push({id:++uid,kind:'natural',natural:index,x:8+col*cardW,y:8+row*cardH});mol.style.height=Math.max(300,(row+1)*cardH+16)+'px';render();
+}
+function add(i,x,y){
+ // Place each new fragment in the next grid slot; render() links it to the previous fragment.
+ const cardW=166,cardH=132,cols=Math.max(1,Math.floor((mol.clientWidth-16)/cardW));
+ const index=ch.length,row=Math.floor(index/cols),col=index%cols;
+ const px=x??8+col*cardW,py=y??8+row*cardH;
+ ch.push({id:++uid,f:i,x:px,y:py});
+ mol.style.height=Math.max(300,(row+1)*cardH+16)+'px';
+ render()
+}
+// Conventional CPK colors; 2D structural fragments with explicit atoms and bonds.
+const ATOM={C:{c:'#343b40',t:'#fff'},O:{c:'#e53935',t:'#fff'},N:{c:'#2868c7',t:'#fff'},H:{c:'#fff',t:'#263238'},Cl:{c:'#35a853',t:'#fff'},F:{c:'#8bc34a',t:'#203020'}};
+const FRAG=[
+ {a:[['C',65,18],['C',91,33],['C',91,63],['C',65,78],['C',39,63],['C',39,33],['H',17,23],['H',17,73],['H',65,5],['H',113,23]],b:[[0,1,2],[1,2,1],[2,3,2],[3,4,1],[4,5,2],[5,0,1],[0,6],[3,7],[1,8],[2,9]]},
+ {a:[['C',48,44],['O',79,44],['H',103,44]],b:[[0,1],[1,2]]},
+ {a:[['C',20,48],['N',48,48],['C',76,48],['O',101,29],['C',101,69],['H',48,23],['H',48,73],['H',116,69]],b:[[0,1],[1,2],[2,3,2],[2,4],[1,5],[1,6],[4,7]]},
+ {a:[['C',64,40],['H',39,20],['H',39,60],['H',89,20],['H',89,60]],b:[[0,1],[0,2],[0,3],[0,4]]},
+ {a:[['C',18,48],['C',44,32],['C',70,48],['C',96,32],['H',18,20],['H',18,76],['H',44,8],['H',70,76],['H',96,8],['H',116,48],['H',96,76]],b:[[0,1],[1,2],[2,3],[0,4],[0,5],[1,6],[2,7],[3,8],[3,9],[3,10]]},
+ {a:[['C',25,48],['C',53,48],['O',81,31],['O',81,65],['C',53,18],['C',25,18],['H',53,5],['H',53,76]],b:[[0,1],[1,2],[1,3],[1,4],[4,5],[4,6],[1,7]]},
+ {a:[['C',40,48],['O',70,31],['O',70,65],['H',96,65]],b:[[0,1],[0,2],[2,3]]},
+ {a:[['N',55,42],['H',30,22],['H',30,62]],b:[[0,1],[0,2]]},
+ {a:[['C',25,48],['O',53,30],['N',53,66],['H',80,66],['H',53,86]],b:[[0,1],[0,2],[2,3],[2,4]]},
+ {a:[['C',35,48],['O',65,48],['C',95,48],['H',35,20],['H',35,76],['H',95,20],['H',95,76]],b:[[0,1],[1,2],[0,3],[0,4],[2,5],[2,6]]},
+ {a:[['C',35,48],['Cl',68,48]],b:[[0,1]]},
+ {a:[['C',35,48],['F',68,48]],b:[[0,1]]}
+];
+function fragmentSVG(i){
+ const f=FRAG[i]||FRAG[0];
+ // Skeletal (bond-line) notation: carbon vertices and hydrogens are implicit;
+ // heteroatoms such as O, N, Cl and F remain explicitly labelled.
+ const bonds=f.b.map(([a,b,order])=>{
+  const A=f.a[a],B=f.a[b];
+  if(A[0]==='H'||B[0]==='H')return '';
+  const dx=B[1]-A[1],dy=B[2]-A[2],len=Math.hypot(dx,dy)||1,ox=-dy/len*2.3,oy=dx/len*2.3;
+  const line=off=>`<line class="bond ${order===2?'double-bond':''}" x1="${A[1]+off*ox}" y1="${A[2]+off*oy}" x2="${B[1]+off*ox}" y2="${B[2]+off*oy}"/>`;
+  return order===2?line(-1)+line(1):line(0);
+ }).join('');
+ // A methyl substituent is shown as a bond ending at an implicit carbon.
+ const methyl=i===3?'<line class="bond" x1="64" y1="40" x2="101" y2="40"/>':'';
+ const atoms=f.a.filter(([el])=>!['C','H'].includes(el)).map(([el,x,y])=>
+  `<text class="atom-label" x="${x}" y="${y}" font-size="${el.length>1?15:17}">${el}</text>`
+ ).join('');
+ return `<svg class="mol-svg" viewBox="0 0 132 96" role="img" aria-label="صيغة هيكلية كيميائية">${bonds}${methyl}${atoms}</svg>`;
+}
+function drawLinks(){
+ const old=mol.querySelector('.mol-links');if(old)old.remove();
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('class','mol-links');svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('viewBox',`0 0 ${Math.max(mol.clientWidth,mol.scrollWidth)} ${Math.max(mol.clientHeight,mol.scrollHeight)}`);
+ // Each newly added fragment is joined to the previous fragment by a visible single bond.
+ for(let i=1;i<ch.length;i++){
+  const a=ch[i-1],b=ch[i],ea=mol.querySelector(`[data-frag-id="${a.id}"]`),eb=mol.querySelector(`[data-frag-id="${b.id}"]`);if(!ea||!eb)continue;
+  const ax=a.x+ea.offsetWidth/2,ay=a.y+ea.offsetHeight/2,bx=b.x+eb.offsetWidth/2,by=b.y+eb.offsetHeight/2;
+  let x1,y1,x2,y2;
+  if(a.kind==='natural'||b.kind==='natural')continue;
+  if(Math.abs(bx-ax)>=Math.abs(by-ay)){
+   x1=ax+(bx>ax?ea.offsetWidth/2:-ea.offsetWidth/2);x2=bx+(bx>ax?-eb.offsetWidth/2:eb.offsetWidth/2);y1=ay;y2=by;
+  }else{
+   y1=ay+(by>ay?ea.offsetHeight/2:-ea.offsetHeight/2);y2=by+(by>ay?-eb.offsetHeight/2:eb.offsetHeight/2);x1=ax;x2=bx;
+  }
+  const line=document.createElementNS(ns,'line');line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);svg.appendChild(line);
+ }
+ mol.prepend(svg)
+}
+function render(){
+ mol.innerHTML='';
+ ch.forEach(c=>{
+  const e=document.createElement('div');e.className='chip';e.dataset.fragId=c.id;e.style.left=c.x+'px';e.style.top=c.y+'px';
+  if(c.kind==='natural'){
+   const n=NATURAL[c.natural];
+   e.classList.add('natural-chip');
+   e.innerHTML=`<div class="herb-link"><span class="herb-pill">🌿 ${n.ar}</span><span class="herb-wire" aria-hidden="true"></span></div><div class="offline-structure" role="img" aria-label="عرض بنية جزيئية نصي محلي">رسم البنية غير محمّل محلياً<br><small>الصيغة الجزيئية: ${n.formula}</small></div><div class="frag-name"><b>${n.compound}</b> <small>${n.formula}</small></div><div class="natural-note">${n.part}<br>ليس تمثيلاً للزيت أو النبات كاملاً</div><a href="https://pubchem.ncbi.nlm.nih.gov/compound/${n.cid}" target="_blank" rel="noopener">PubChem · ${n.cid}</a>`;
+  }else{
+   e.innerHTML=fragmentSVG(c.f)+`<div class="frag-name">${F[c.f][0]} <small>${F[c.f][1]}</small></div>`;
+  }
+  const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','حذف');x.onpointerdown=ev=>ev.stopPropagation();x.onclick=()=>{ch=ch.filter(k=>k!==c);render()};e.appendChild(x);
+  let drag=null;e.onpointerdown=ev=>{if(ev.target===x)return;drag={x:ev.clientX-c.x,y:ev.clientY-c.y};e.setPointerCapture(ev.pointerId)};
+  e.onpointermove=ev=>{if(!drag)return;c.x=Math.max(0,Math.min(mol.clientWidth-e.offsetWidth,ev.clientX-drag.x));c.y=Math.max(0,Math.min(mol.clientHeight-e.offsetHeight,ev.clientY-drag.y));e.style.left=c.x+'px';e.style.top=c.y+'px';drawLinks()};
+  e.onpointerup=()=>{drag=null;drawLinks()};e.onpointercancel=()=>{drag=null;drawLinks()};mol.appendChild(e)
+ });
+ drawLinks();calc()
+}
+const TP={m1:[0,1,2],m2:[0,4,5]};
+function tpl(k){ch=[];TP[k].forEach(f=>addTemplateFragment(f));render()}
+function addTemplateFragment(f){const cardW=166,cardH=132,cols=Math.max(1,Math.floor((mol.clientWidth-16)/cardW)),index=ch.length;ch.push({id:++uid,f,x:8+(index%cols)*cardW,y:8+Math.floor(index/cols)*cardH});mol.style.height=Math.max(300,(Math.floor(index/cols)+1)*cardH+16)+'px'}
+$('m1').onclick=()=>tpl('m1');$('m2').onclick=()=>tpl('m2');$('mc').onclick=()=>{ch=[];render()};
+const FRAGMENT_RULES={
+ 0:'العطرية والتآثرات الكارهة للماء: حلقة البنزين سطح عطري مستوٍ ويمكن أن تشارك في تآثرات π-π أو تآثرات كارهة للماء بحسب البيئة والهدف. لا تُعد مانحاً أو مستقبلاً للرابطة الهيدروجينية.',
+ 1:'الهيدروكسيل OH: يزيد القطبية؛ ويمكن لأكسجين الكحول أن يعمل مانحاً ومستقبلاً للرابطة الهيدروجينية. قد يعزز التفاعل مع الماء، لكن أثره في الذوبانية والنفاذية يعتمد على بقية البنية.',
+ 2:'مجموعة الأميد NHCOCH₃: مجموعة قطبية؛ N–H مانح للرابطة الهيدروجينية، وأكسجين الكربونيل مستقبل. نيتروجين الأميد ليس مستقبلاً عادياً بسبب مشاركة زوج إلكتروناته في الرنين.',
+ 3:'الميثيل CH₃: جزء ألكيلي غير قطبي يساهم في التآثرات الكارهة للماء وقد يغيّر الحجم والشكل والازدحام الفراغي. لا يضيف مانحاً أو مستقبلاً للرابطة الهيدروجينية.',
+ 4:'الأيزوبيوتيل: سلسلة ألكيلية غير قطبية تزيد السطح الكاره للماء والحجم الفراغي؛ لا تُعد مانحاً أو مستقبلاً للرابطة الهيدروجينية.',
+ 5:'حمض البروبيونيك: مجموعة كربوكسيلية حمضية؛ قد تتأين وفق pH وpKa. تتغير الشحنة والذوبانية والتآثرات عند التأين، ولا يمكن استنتاج النفاذية من المجموعة وحدها.',
+ 6:'الكربوكسيل COOH: مجموعة حمضية قابلة للتأين. في الشكل المتعادل يمكن أن يكون OH مانحاً وأكسجين الكربونيل مستقبلاً؛ أما الكربوكسيلات فتختلف خصائص قبول الروابط الهيدروجينية والشحنة.',
+ 7:'الأمين NH₂: مجموعة قاعدية غالباً؛ تعتمد حالة البروتنة على pH وpKa. قد يعمل الأمين غير المتأين مستقبلاً، وتعمل روابط N–H مانحة؛ أما الشكل المتأين فتتغير قدرته على استقبال الروابط.',
+ 8:'الأميد CONH₂: مجموعة قطبية؛ N–H مانح للرابطة الهيدروجينية وأكسجين الكربونيل مستقبل. نيتروجين الأميد ليس مستقبلاً عادياً بسبب الرنين.',
+ 9:'الميثوكسي OCH₃: إيثر؛ أكسجين الإيثر مستقبل للرابطة الهيدروجينية عادةً، ولا يحتوي على O–H مانح. يؤثر في القطبية والتوزيع الإلكتروني بحسب موضعه.',
+ 10:'الكلور: الهالوجين قد يغيّر التوزيع الإلكتروني والدهونية والحجم والتآثرات؛ أثره يعتمد على موضعه والبنية الكاملة. لا يُحسب مانحاً أو مستقبلاً تقليدياً للرابطة الهيدروجينية.',
+ 11:'الفلور: يؤثر بقوة في التوزيع الإلكتروني مع حجم ذري صغير نسبياً، وقد يغيّر الثبات الاستقلابي أو pKa في سياقات محددة. لا يمكن تعميم تحسن الفعالية أو الثبات من وجوده وحده.'
+};
+const FRAGMENT_RULES_FR={
+ 0:'Aromaticité et interactions hydrophobes : le benzène est un cycle aromatique plan pouvant participer à des interactions π-π ou hydrophobes selon le contexte. Il n’est ni donneur ni accepteur classique de liaison hydrogène.',
+ 1:'Hydroxyle OH : augmente la polarité ; l’oxygène d’un alcool peut être donneur et accepteur de liaison hydrogène. Son effet sur la solubilité et la perméabilité dépend de la structure complète.',
+ 2:'Amide NHCOCH₃ : groupe polaire ; N–H est donneur et l’oxygène carbonylé accepteur. L’azote amidique n’est pas un accepteur ordinaire en raison de la résonance.',
+ 3:'Méthyle CH₃ : groupe alkyle apolaire contribuant aux interactions hydrophobes et pouvant modifier le volume et l’encombrement stérique. Il n’ajoute ni donneur ni accepteur de liaison hydrogène.',
+ 4:'Isobutyle : chaîne alkyle apolaire augmentant la surface hydrophobe et le volume stérique ; elle n’est ni donneuse ni acceptrice de liaison hydrogène.',
+ 5:'Acide propionique : groupe carboxylique acide pouvant s’ioniser selon le pH et le pKa. La charge, la solubilité et les interactions changent avec l’ionisation.',
+ 6:'Carboxyle COOH : groupe acide ionisable. Dans la forme neutre, OH peut être donneur et l’oxygène carbonylé accepteur ; le carboxylate possède des propriétés différentes.',
+ 7:'Amine NH₂ : groupe généralement basique ; sa protonation dépend du pH et du pKa. L’amine non protonée peut être acceptrice et les liaisons N–H donneuses.',
+ 8:'Amide CONH₂ : groupe polaire ; N–H est donneur et l’oxygène carbonylé accepteur. L’azote amidique n’est pas un accepteur ordinaire à cause de la résonance.',
+ 9:'Méthoxy OCH₃ : éther ; l’oxygène est généralement accepteur de liaison hydrogène, sans groupe O–H donneur. Son effet électronique dépend de sa position.',
+ 10:'Chlore : un halogène peut modifier la distribution électronique, la lipophilie, le volume et les interactions. Il n’est pas un donneur ou accepteur classique de liaison hydrogène.',
+ 11:'Fluor : influence la distribution électronique avec une taille atomique relativement faible et peut modifier le pKa ou la stabilité métabolique dans certains contextes. Sa présence ne garantit aucun bénéfice.'
+};
+function calc(){
+ const selected=[...new Set(ch.filter(c=>c.kind!=='natural').map(c=>c.f))];
+ const naturalSelected=ch.filter(c=>c.kind==='natural').map(c=>NATURAL[c.natural]);
+ const rows=selected.map(i=>'<li><b>'+F[i][0]+' ('+F[i][1]+'):</b> '+FRAGMENT_RULES[i]+'</li>').join('');
+ const frenchRows=selected.map(i=>'<li><b>'+F[i][0]+' ('+F[i][1]+'):</b> '+FRAGMENT_RULES_FR[i]+'</li>').join('');
+ const empty='<p class="sub">أضف جزءاً من القائمة لعرض المبدأ العلمي المرتبط به فقط.</p>';
+ const unavailable='<p><b>قاعدة ليبينسكي — Lipinski Rule of Five:</b> لا تُحسب هنا. فهي تُقيّم الجزيء الكامل بعد التحقق من بنيته، ولا تُطبّق على جزء منفرد أو مجموع أجزاء موصولة بصرياً.</p><p><b>MW / cLogP أو LogD / HBD / HBA:</b> غير متاح — Données insuffisantes. لا يحسب هذا الرسم تكافؤ الذرات أو الشحنات أو الصيغة الجزيئية الكاملة، ولذلك لن يعرض أرقاماً تقديرية مضللة.</p><p><b>Pharmacophore:</b> لا يمكن تحديده دون هدف بيولوجي محدد وبنية ثلاثية الأبعاد موثوقة. <b>Stéréochimie:</b> غير متاحة في الرسم ثنائي الأبعاد.</p>';
+ $('mr').innerHTML='<h2>النتيجة العلمية المرتبطة بالأجزاء — Analyse contextuelle</h2>'+(selected.length?'<ul style="margin:8px 0;padding-inline-start:22px">'+rows+'</ul>':empty)+(naturalSelected.length?'<h3>المكوّنات الطبيعية المختارة</h3><ul>'+naturalSelected.map(n=>'<li><b>'+n.compound+' ('+n.formula+')</b> — مكوّن ممثّل لمادة نباتية/زيتية، وليس وصفاً لتركيبها الكامل.</li>').join('')+'</ul>':'')+unavailable+'<p class="sub">الروابط بين البطاقات في هذه الواجهة مرئية وتوضيحية فقط. لا تمثل اتصالاً كيميائياً مؤكداً، ولا يتحقق البرنامج من التكافؤ أو الشحنات أو هندسة الجزيء. لذلك لا يُصنّف الناتج على أنه مركب كيميائي صالح.</p>';
+}
+
+info();updateOrganContext('brain');draw();addEventListener('resize',()=>{if(!$('p1').hidden)draw()});
+</script>
+
+<script>
+(()=>{
+ const buttons=[...document.querySelectorAll('[data-lang]')];
+ if(!buttons.length)return;
+ const pairs=[["أساسيات الكيمياء الطبية — Fondements de la chimie médicinale","Fondements de la chimie médicinale"],["الكيمياء الطبية مجال متعدد التخصصات يجمع الكيمياء العضوية والكيمياء الحيوية والكيمياء التحليلية وعلم الأدوية وعلم السموم لفهم العلاقة بين البنية الكيميائية والخصائص البيولوجية. وصف البنية لا يكفي وحده لإثبات الفعالية أو السلامة.","La chimie médicinale est un domaine pluridisciplinaire associant chimie organique, biochimie, chimie analytique, pharmacologie et toxicologie pour étudier les liens entre structure chimique et propriétés biologiques. La structure seule ne démontre ni efficacité ni sécurité."],["الذرة والعناصر:","Atome et éléments :"],["تتكون الذرة من بروتونات موجبة ونيوترونات متعادلة في النواة وإلكترونات سالبة حولها. العدد الذري هو عدد البروتونات، والعدد الكتلي مجموع البروتونات والنيوترونات. من العناصر المهمة في الأنظمة الحيوية: O الأكسجين، C الكربون، H الهيدروجين، N النيتروجين، Ca الكالسيوم، P الفوسفور، K البوتاسيوم، Na الصوديوم، Mg المغنيسيوم، Fe الحديد، Zn الزنك وI اليود. لكل عنصر دور محدد، لكن زيادة عنصر أو تناوله ليست بالضرورة مفيدة وقد تكون ضارة.","Un atome comprend des protons positifs et des neutrons neutres dans le noyau, ainsi que des électrons négatifs autour de celui-ci. Le numéro atomique correspond au nombre de protons ; le nombre de masse est la somme des protons et des neutrons. Parmi les éléments importants du vivant : O, C, H, N, Ca, P, K, Na, Mg, Fe, Zn et I. Chacun a un rôle précis ; un excès n’est pas nécessairement bénéfique et peut être nocif."],["الجزيئات والروابط:","Molécules et liaisons :"],["الجزيء مجموعة ذرات مترابطة؛ أمثلة تعليمية: الماء H₂O، الأكسجين O₂، ثاني أكسيد الكربون CO₂، الغلوكوز C₆H₁₂O₆، الأمونيا NH₃ والإيثانول C₂H₆O. تشمل الروابط التساهمية مشاركة الإلكترونات، والأيونية التجاذب بين الشحنات، والهيدروجينية تجاذباً اتجاهياً مهماً في الماء والبروتينات وارتباط الجزيئات.","Une molécule est un ensemble d’atomes liés ; exemples : eau H₂O, oxygène O₂, dioxyde de carbone CO₂, glucose C₆H₁₂O₆, ammoniac NH₃ et éthanol C₂H₆O. Les liaisons covalentes impliquent un partage d’électrons, les liaisons ioniques une attraction entre charges et les liaisons hydrogène des interactions directionnelles importantes dans l’eau, les protéines et la reconnaissance moléculaire."],["المجموعات الوظيفية:","Groupes fonctionnels :"],["الهيدروكسيل OH، الكربوكسيل COOH، الأمين NH₂، الكربونيل C=O، الإستر، الأميد، الفوسفات ومجموعة السلفهيدريل SH تؤثر في القطبية والحموضة/القاعدية والتفاعلات والروابط الهيدروجينية. يختلف أثر المجموعة باختلاف بنيتها الدقيقة وحالة التأين والبيئة الكيميائية.","Les groupes hydroxyle OH, carboxyle COOH, amine NH₂, carbonyle C=O, ester, amide, phosphate et sulfhydryle SH influencent la polarité, l’acidité/basicité, les réactions et les liaisons hydrogène. Leur effet dépend de leur structure, de leur état d’ionisation et du milieu."],["خصائص الجزيئات:","Propriétés moléculaires :"],["الكتلة المولية مجموع الكتل الذرية وفق الصيغة، والذوبانية تصف مقدار ما يذوب في وسط محدد وتحت شروط محددة. يصف LogP توزع الشكل غير المتأين بين وسط دهني ومائي، بينما يتغير LogD مع pH ويأخذ التأين في الحسبان. لا تكفي قيمة LogP وحدها للتنبؤ بالامتصاص، فالذوبانية والنفاذية والنقل والاستقلاب عوامل متداخلة.","La masse molaire est la somme des masses atomiques selon la formule. La solubilité décrit la quantité dissoute dans un milieu et des conditions définis. LogP décrit le partage de la forme non ionisée entre phases aqueuse et lipidique ; LogD varie avec le pH et tient compte de l’ionisation. LogP seul ne prédit pas l’absorption : solubilité, perméabilité, transport et métabolisme interviennent."],["الكيمياء الحيوية:","Biochimie :"],["البروتينات تؤدي أدواراً بنيوية وإنزيمية وإشارية؛ الكربوهيدرات مصدر للطاقة ولها أدوار بنيوية؛ الدهون تدخل في الأغشية وتخزين الطاقة والإشارات؛ وDNA/RNA يحملان المعلومات الوراثية ويسهمان في التعبير عنها.","Les protéines ont des rôles structuraux, enzymatiques et de signalisation ; les glucides fournissent de l’énergie et ont aussi des rôles structuraux ; les lipides participent aux membranes, au stockage énergétique et à la signalisation ; l’ADN et l’ARN portent l’information génétique et contribuent à son expression."],["الإتاحة الحيوية — Biodisponibilité:","Biodisponibilité :"],["الجزء من المادة الذي يصل إلى الدورة الدموية الجهازية دون تغيير، وسرعة وصوله؛ وتتأثر بعوامل متعددة منها الامتصاص والاستقلاب قبل الجهازي.","Fraction de la substance qui atteint la circulation systémique sous forme inchangée et vitesse d’arrivée ; elle dépend notamment de l’absorption et du métabolisme présystémique."],["نصف العمر — Demi-vie:","Demi-vie :"],["الزمن اللازم لانخفاض الكمية أو التركيز إلى النصف ضمن نموذج حركي محدد. قد يتغير بحسب مرحلة الإطراح، والتوزيع، ووظائف الأعضاء، ولا يكون ثابتاً في كل الظروف.","Temps nécessaire pour que la quantité ou la concentration diminue de moitié dans un modèle cinétique donné. Il peut varier selon la phase d’élimination, la distribution et les fonctions des organes ; il n’est pas toujours constant."],["الإطراح — Excrétion / Élimination:","Excrétion / Élimination :"],["ناهض — Agoniste:","Agoniste :"],["يرتبط بهدف حيوي وينشّطه لإحداث استجابة.","Se lie à une cible biologique et l’active pour produire une réponse."],["مناهض — Antagoniste:","Antagoniste :"],["يرتبط بالهدف ويمنع أو يقلل تنشيطه بواسطة ناهض.","Se lie à la cible et empêche ou réduit son activation par un agoniste."],["ناهض جزئي — Agoniste partiel:","Agoniste partiel :"],["ينشّط الهدف لكن بفعالية قصوى أقل من الناهض الكامل في النظام نفسه.","Active la cible, mais avec une efficacité maximale inférieure à celle d’un agoniste complet dans le même système."],["الصيغة الجزيئية:","Formule moléculaire :"],["الكتلة المولية:","Masse molaire :"],["الأساس الكيميائي الحيوي:","Base biochimique :"],["سكر أحادي يدخل مسار التحلل السكري Glycolysis الذي ينتج البيروفات ويسهم في توليد ATP. تعتمد كريات الدم الحمراء على التحلل السكري، ويعبر الغلوكوز إلى الدماغ عبر نواقل GLUT؛ ويسهم الإنسولين والغلوكاغون في تنظيم توازن الغلوكوز.","Monosaccharide engagé dans la glycolyse, qui produit du pyruvate et contribue à la production d’ATP. Les globules rouges dépendent de la glycolyse ; le glucose traverse vers le cerveau via des transporteurs GLUT. L’insuline et le glucagon participent à la régulation de l’équilibre glycémique."],["ينتمي إلى الميثيل زانثينات. يعمل في الظروف المعتادة أساساً كمناهض لمستقبلات الأدينوزين A₁ وA₂A، ما يغيّر الإشارات المرتبطة باليقظة والنوم. يُستقلب أساساً في الكبد، ويشارك CYP1A2 في استقلابه.","Appartient aux méthylxanthines. Dans les conditions habituelles, il agit principalement comme antagoniste des récepteurs de l’adénosine A₁ et A₂A, modifiant les signaux liés à l’éveil et au sommeil. Il est principalement métabolisé par le foie, avec la participation de CYP1A2."],["فيتامين ذائب في الماء. يعمل عاملاً مساعداً لإنزيمات هيدروكسلة البرولين واللايسين أثناء نضج الكولاجين، ويسهم في امتصاص الحديد غير الهيمي. قد يؤدي النقص الشديد والمطوّل إلى الإسقربوط.","Vitamine hydrosoluble. Cofacteur des enzymes qui hydroxylent la proline et la lysine lors de la maturation du collagène ; elle contribue aussi à l’absorption du fer non héminique. Une carence sévère et prolongée peut provoquer le scorbut."],["قاعدة ليبينسكي — Lipinski Rule of Five:","Règle de Lipinski — Rule of Five :"],["لا تُحسب هنا. فهي تُقيّم الجزيء الكامل بعد التحقق من بنيته، ولا تُطبّق على جزء منفرد أو مجموع أجزاء موصولة بصرياً.","Non calculée ici. Elle évalue une molécule complète dont la structure a été validée ; elle ne s’applique pas à un fragment isolé ni à des fragments reliés visuellement."],["غير متاح — Données insuffisantes. لا يحسب هذا الرسم تكافؤ الذرات أو الشحنات أو الصيغة الجزيئية الكاملة، ولذلك لن يعرض أرقاماً تقديرية مضللة.","Non disponible — données insuffisantes. Ce dessin ne calcule ni la valence, ni les charges, ni la formule moléculaire complète ; aucune valeur estimée trompeuse ne sera affichée."],["لا يمكن تحديده دون هدف بيولوجي محدد وبنية ثلاثية الأبعاد موثوقة.","Ne peut pas être déterminé sans cible biologique définie et structure tridimensionnelle fiable."],["غير متاحة في الرسم ثنائي الأبعاد.","Non disponible dans le dessin bidimensionnel."],["النتيجة العلمية المرتبطة بالأجزاء — Analyse contextuelle","Analyse contextuelle des fragments"],["أضف جزءاً من القائمة لعرض المبدأ العلمي المرتبط به فقط.","Ajoutez un fragment pour afficher uniquement le principe scientifique qui lui correspond."],["الروابط بين البطاقات في هذه الواجهة مرئية وتوضيحية فقط. لا تمثل اتصالاً كيميائياً مؤكداً، ولا يتحقق البرنامج من التكافؤ أو الشحنات أو هندسة الجزيء. لذلك لا يُصنّف الناتج على أنه مركب كيميائي صالح.","Les traits entre les cartes sont uniquement visuels et indicatifs. Ils ne représentent pas une liaison chimique confirmée ; le programme ne vérifie ni valence, ni charges, ni géométrie moléculaire. Le résultat n’est donc pas classé comme composé chimique valide."],['🧬 تصنيف علم الأدوية','🧬 Classification pharmacologique'],['قسم تعليمي يشرح كيف ينظّم علم الأدوية المفاهيم العلمية. لا يُعدّ فهرساً لاختيار الأدوية أو استعمالها، ولا يقدّم وصفات أو جرعات.','Section pédagogique présentant l’organisation des concepts en pharmacologie. Ce n’est pas un catalogue pour choisir ou utiliser des médicaments et il ne fournit ni prescription ni posologie.'],['1. الحرائك الدوائية — Pharmacocinétique','1. Pharmacocinétique — devenir de la substance dans l’organisme'],['تدرس ما يحدث للمادة داخل الجسم عبر أربعة مفاهيم مترابطة تُعرف اختصاراً بـ ADME:','Elle étudie le devenir d’une substance dans l’organisme à travers quatre notions liées, regroupées sous le sigle ADME :'],['الامتصاص — Absorption','Absorption'],['انتقال المادة إلى الدورة الدموية.','Passage de la substance dans la circulation sanguine.'],['التوزيع — Distribution','Distribution'],['انتقالها بين الدم والأنسجة.','Répartition entre le sang et les tissus.'],['الاستقلاب — Métabolisme','Métabolisme'],['التحولات الكيميائية التي تحدث للمادة داخل الجسم.','Transformations chimiques de la substance dans l’organisme.'],['الإطراح — Élimination','Élimination'],['تخلّص الجسم من المادة أو نواتج تحولها.','Élimination de la substance ou de ses produits de transformation.'],['2. الديناميكا الدوائية — Pharmacodynamie','2. Pharmacodynamie'],['تدرس التأثيرات البيولوجية للمادة وكيف يمكن أن تتفاعل نظرياً مع أهداف خلوية. ومن الأهداف التي يساعد مرجع الكيمياء الحيوية على فهمها الإنزيمات: بروتينات ذات مواقع فعالة ترتبط بركائز وتسرّع تفاعلات حيوية؛ لكن هذا الشرح لا يحدد تفاعلاً علاجياً لمادة بعينها.','Elle étudie les effets biologiques d’une substance et ses interactions théoriques avec des cibles cellulaires.'],['المستقبلات — Récepteurs','Récepteurs'],['بروتينات تستقبل إشارات كيميائية.','Protéines qui reçoivent des signaux chimiques.'],['الإنزيمات — Enzymes','Enzymes'],['بروتينات تسرّع التفاعلات الحيوية.','Protéines qui accélèrent les réactions biologiques.'],['القنوات الأيونية — Canaux ioniques','Canaux ioniques'],['بروتينات تنظّم مرور الأيونات عبر الأغشية.','Protéines qui régulent le passage des ions à travers les membranes.'],['النواقل — Transporteurs','Transporteurs'],['بروتينات تساعد على نقل مواد عبر الأغشية.','Protéines qui facilitent le transport de substances à travers les membranes.'],['3. التيقّظ الدوائي — Pharmacovigilance','3. Pharmacovigilance'],['مجال علمي يهتم برصد الإشارات المتعلقة بالآثار غير المرغوبة، وتحليلها وتقييمها ومتابعتها بهدف تحسين سلامة استعمال الأدوية على مستوى الأنظمة الصحية.','Discipline consacrée à la détection, l’analyse, l’évaluation et au suivi des signaux liés aux effets indésirables afin d’améliorer la sécurité des médicaments dans les systèmes de santé.'],['4. الاختلاف في الاستجابة — Variabilité de la réponse','4. Variabilité de la réponse'],['قد تختلف الاستجابة البيولوجية بين الأفراد بسبب عوامل متعددة، مثل العمر، والوظائف الفسيولوجية، والاختلافات الوراثية، والبيئة. هذا مفهوم علمي عام وليس وسيلة لتحديد علاج أو جرعة لشخص.','La réponse biologique peut varier selon l’âge, les fonctions physiologiques, les différences génétiques et l’environnement. Il s’agit d’un concept général, pas d’un moyen de déterminer un traitement ou une dose pour une personne.'],['5. علم الوراثة الدوائي — Pharmacogénétique','5. Pharmacogénétique'],['يدرس كيف يمكن لبعض الاختلافات الجينية أن تؤثر في الإنزيمات أو البروتينات المرتبطة بالتعامل مع المواد والتأثر بها.','Étudie comment certaines variations génétiques peuvent influencer les enzymes ou protéines impliquées dans le devenir et les effets des substances.'],['6. علم الأدوية الوبائي — Pharmacoépidémiologie','6. Pharmacoépidémiologie'],['يدرس استعمال الأدوية وتأثيراتها على مستوى مجموعات السكان، بالاعتماد على البيانات والمناهج الوبائية.','Étudie l’utilisation des médicaments et leurs effets dans les populations à l’aide de données et de méthodes épidémiologiques.'],['كيف ترتبط هذه المفاهيم؟','Comment ces notions sont-elles liées ?'],['المادة','Substance'],['مسارها داخل الجسم','Son parcours dans l’organisme'],['الهدف البيولوجي','Cible biologique'],['الاستجابة','Réponse'],['المتابعة العلمية','Surveillance scientifique'],['هذا مخطط مفاهيمي مبسّط؛ العلاقات الحقيقية أعقد وتتأثر بعوامل كثيرة، ولا يمكن استخدامه للتنبؤ بنتيجة علاجية.','Ce schéma est conceptuel et simplifié. Les relations réelles sont plus complexes et dépendent de nombreux facteurs ; il ne permet pas de prédire un résultat thérapeutique.'],['مصطلحات النشرة العلمية — Terminologie d’une notice','Terminologie d’une notice scientifique'],['تُستخدم المصطلحات التالية في قراءة الوثائق الطبية والعلمية، ويجب فهمها في سياقها الرسمي دون تحويلها إلى تعليمات للاستعمال:','Les termes suivants servent à lire des documents scientifiques et médicaux. Ils doivent être compris dans leur contexte officiel et non comme des instructions d’utilisation :'],['الاستطبابات — Indications','Indications'],['الحالات التي تذكر الوثيقة أن المنتج مخصص لها وفق الترخيص.','Situations pour lesquelles le document officiel indique que le produit est autorisé.'],['الآثار غير المرغوبة — Effets indésirables','Effets indésirables'],['آثار قد تظهر أثناء الاستعمال وتُقيّم ضمن معلومات السلامة.','Effets pouvant survenir et évalués dans les informations de sécurité.'],['موانع الاستعمال — Contre-indications','Contre-indications'],['حالات تحذّر فيها الوثيقة من الاستعمال.','Situations dans lesquelles le document officiel déconseille l’utilisation.'],['الجرعات — Posologie','Posologie'],['معلومات سريرية يحددها المختصون والجهات التنظيمية؛ هذا المختبر لا يعرض جرعات ولا يحسبها.','Informations cliniques définies par les professionnels et les autorités réglementaires ; ce laboratoire n’affiche ni ne calcule aucune dose.'],['آلية التأثير — Mécanisme d’action','Mécanisme d’action'],['التفسير العلمي لكيفية حدوث تأثير بيولوجي.','Explication scientifique de la manière dont un effet biologique se produit.'],['⚠️ حدود المختبر','⚠️ Limites du laboratoire'],['كل ما في هذا القسم للتعلم وفهم المصطلحات فقط. لا يوصي بأدوية، ولا يحدد جرعات، ولا يشخّص حالات، ولا يحاكي تجربة علاج على إنسان. لا تستخدم محتواه لاتخاذ قرار صحي.','Tout le contenu de cette section est destiné à l’apprentissage des concepts. Il ne recommande aucun médicament, ne détermine aucune dose, ne pose aucun diagnostic et ne simule aucun essai thérapeutique sur l’être humain. Ne l’utilisez pas pour prendre une décision de santé.'],['💊 مختبر ','💊 Laboratoire '],['الدواء','médicament'],[' الافتراضي',' virtuel'],['شاهد كيف يمرّ الدواء في الجسم، ثم جرّب تصميم جزيء افتراضي. تستطيع سحب أي عضو أو جزء وتحريكه.','Observez le parcours simulé d’un médicament dans le corps et explorez la conception d’un modèle moléculaire. Les organes et les fragments peuvent être déplacés.'],['⚠️ محاكاة تعليمية مبسّطة. ليست نصيحة طبية، ولا تحدّد جرعة لأي شخص، ولا تغني عن الطبيب أو الصيدلاني. الرسوم والمؤشرات تخطيطية للتعلم ولا تمثل جرعات أو تراكيز أو نتائج سريرية حقيقية.','⚠️ Simulation pédagogique simplifiée. Elle ne constitue pas un conseil médical, ne définit aucune dose et ne remplace pas l’avis d’un médecin ou d’un pharmacien. Les graphiques sont illustratifs et ne représentent pas des concentrations ni des résultats cliniques réels.'],['🫀 محاكاة الدواء في الجسم','🫀 Simulation dans le corps'],['🧪 مصمّم الجزيئات','🧪 Concepteur moléculaire'],['📚 المواد الفعّالة','📚 Substances actives'],['الجسم ','Le corps '],['(اسحب أي عضو)','(déplacez un organe)'],['اضغط على عضو لمعرفة دوره.','Sélectionnez un organe pour découvrir son rôle.'],['↺ إعادة ترتيب الأعضاء','↺ Réinitialiser les organes'],['اختر الدواء','Choisir une substance'],['مستوى المؤشر النسبي (قيمة افتراضية بلا وحدات دوائية):','Intensité de l’effet simulé (sans valeur de dose ni de concentration médicale) :'],['▶ تشغيل','▶ Démarrer'],['⏸ إيقاف','⏸ Pause'],[' ساعة',' h'],['التأثير:','Effet :'],['لم يبدأ العرض الافتراضي بعد.','L’effet simulé n’a pas encore commencé.'],['⚠️ مؤشر العرض مرتفع؛ لا يمثل ذلك خطراً أو تركيزاً طبياً حقيقياً.','⚠️ L’indicateur d’effet est élevé ; cela ne représente ni un risque ni une concentration médicale réelle.'],['المؤشر دون المجال الرسومي الافتراضي.','L’indicateur est sous la zone illustrative : l’effet simulé est faible.'],['المؤشر ضمن المجال الرسومي الافتراضي.','L’indicateur se trouve dans la zone illustrative.'],['أجزاء الجزيء','Fragments moléculaires'],['اضغط على جزء ليُضاف إلى منطقة التصميم، ثم اسحبه حيث تشاء.','Sélectionnez un fragment pour l’ajouter à la zone de conception, puis déplacez-le.'],['قالب: يشبه الباراسيتامول','Modèle : type paracétamol'],['قالب: يشبه الإيبوبروفين','Modèle : type ibuprofène'],['مسح','Effacer'],['منطقة التصميم','Zone de conception'],['ألوان الذرات: الكربون رمادي داكن، الأكسجين أحمر، النيتروجين أزرق، الهيدروجين أبيض، والهالوجينات أخضر. الخطوط تمثل الروابط الكيميائية.','Couleurs des atomes : carbone gris foncé, oxygène rouge, azote bleu, hydrogène blanc et halogènes verts. Les traits représentent les liaisons chimiques.'],['النتيجة الافتراضية','Résultat indicatif'],['تقدير تعليمي مبسّط — وليس تحققاً علمياً للجزيء','Estimation pédagogique simplifiée — pas une validation scientifique de la molécule'],['لا توجد مخالفات لحدود قاعدة ليبينسكي في القيم التقديرية المعروضة. هذا لا يثبت الامتصاص الفموي أو التوافر الحيوي.','Aucun seuil de la règle de Lipinski n’est dépassé dans les valeurs estimées affichées. Cela ne prouve ni l’absorption orale ni la biodisponibilité.'],['تجاوز معيار واحد من معايير قاعدة ليبينسكي. هذه إشارة أولية فقط ولا تكفي للحكم على الامتصاص.','Un seul critère de la règle de Lipinski est dépassé. Il s’agit uniquement d’un indicateur préliminaire, insuffisant pour conclure sur l’absorption.'],['تجاوز معياران أو أكثر. وفق قاعدة ليبينسكي، قد يرتبط ذلك بزيادة احتمال ضعف الذوبانية أو النفاذية، لكنه ليس حكماً نهائياً على الامتصاص.','Deux critères ou plus sont dépassés. Selon la règle de Lipinski, cela peut être associé à un risque accru de faible solubilité ou perméabilité, sans constituer une conclusion définitive sur l’absorption.'],['القاعدة العلمية المرجعية (Lipinski Rule of Five): الكتلة الجزيئية ≤ 500 دالتون، وcLogP ≤ 5، ومانحات الروابط الهيدروجينية ≤ 5، ومستقبلاتها ≤ 10. تزداد احتمالية مشكلات الامتصاص أو النفاذية عادةً عند تجاوز أكثر من معيار واحد. هذه قاعدة إرشادية وليست قانوناً أو اختباراً للامتصاص.','Référence scientifique (règle des cinq de Lipinski) : masse moléculaire ≤ 500 Da, cLogP ≤ 5, donneurs de liaisons hydrogène ≤ 5 et accepteurs ≤ 10. Le risque de problèmes d’absorption ou de perméabilité augmente généralement lorsque plus d’un seuil est dépassé. Il s’agit d’une règle indicative, pas d’une loi ni d’un test d’absorption.'],['أضف أجزاء لترى الخصائص.','Ajoutez des fragments pour afficher les propriétés.'],['الكتلة الجزيئية','Masse moléculaire'],['اللوغاريتم logP (دهنية)','LogP (lipophilie)'],['مانحات الهيدروجين','Donneurs de liaison hydrogène'],['مستقبِلات الهيدروجين (N+O)','Accepteurs de liaison hydrogène (N+O)'],['الحد ','Limite '],['دور الأجزاء في الدواء','Rôle des fragments'],['هذا نموذج تعليمي: تُوصَل الأجزاء بصرياً بروابط توضيحية عند إضافتها، لكن البرنامج لا يتحقق من مواضع الارتباط أو تكافؤ الذرات ولا يحسب البنية الجزيئية الفعلية. لا يتنبأ بالفعالية أو السمية، ولا يمثل وصفة لتصنيع دواء.','Il s’agit d’un modèle pédagogique : les fragments sont reliés visuellement par des traits indicatifs. Le programme ne vérifie ni les sites de liaison ni la valence des atomes et ne calcule pas une structure moléculaire réelle. Il ne prédit ni l’efficacité ni la toxicité et ne constitue pas une méthode de fabrication.'],['المواد الفعّالة وآثارها المعروفة في الجسم','Substances actives et effets connus dans le corps'],['تعرض هذه المكتبة المواد الفعّالة الشائعة وآثارها فقط. يشرح كتاب التركيبات الصيدلانية أمثلة على الأشكال الصيدلانية وخواص المستحضرات، لكنه لا يكفي وحده لإثبات آلية عمل مادة فعالة أو أثرها السريري؛ لذلك لا ننسب إليه بيانات دوائية غير واردة فيه. لا تتضمن هذه المكتبة طرق تصنيع أو مواد أولية. المعلومات عامة وتعليمية؛ تُذكر الصيغ والكتل المولية للغلوكوز والكافيين وفيتامين C كقيم مرجعية تقريبية، ولا تُعدّ بيانات علاجية أو توصية استعمال.','Cette bibliothèque présente uniquement des informations générales sur certaines substances actives et leurs effets. Elle ne contient aucune méthode de fabrication ni matière première. La fabrication des médicaments est une activité réglementée qui exige un encadrement spécialisé. Les informations sont simplifiées.'],['مصادر القيم: مراجعات النشرة الدوائية في PubMed وStatPearls وDrugCentral للباراسيتامول؛ أما بقية الأدوية فقيمها تقريبية من معرفة عامة بعلم الأدوية ولم تُراجَع فرادى، فتحقّق منها من DrugBank أو DailyMed أو الصيدلاني قبل أي استعمال تعليمي جاد.','Sources : notices et revues pharmacologiques, notamment PubMed, StatPearls et DrugCentral. Certaines valeurs sont approximatives et n’ont pas été vérifiées individuellement. Le modèle ne remplace pas des sources scientifiques fiables.'],['النموذج لا يتنبأ بفعالية أو سمّية دواء حقيقي، ولا يقدّم طريقة تصنيع.','Le modèle ne prédit ni l’efficacité ni la toxicité d’un médicament réel et ne fournit aucune méthode de fabrication.'],['أثره في الجسم:','Effet dans le corps :'],['تنبيه:','Précaution :'],['غير مدرج في المحاكاة بعد','Non disponible dans la simulation'],['▶ جرّبه في المحاكاة','▶ Voir dans la simulation'],['باراسيتامول','Paracétamol'],['إيبوبروفين','Ibuprofène'],['أسبرين','Aspirine'],['أموكسيسيلين','Amoxicilline'],['ميتفورمين','Metformine'],['إنسولين','Insuline'],['ليفوثيروكسين','Lévothyroxine'],['أوميبرازول','Oméprazole'],['لوراتادين','Loratadine'],['سالبيوتامول','Salbutamol'],['أتورفاستاتين','Atorvastatine'],['أملوديبين','Amlodipine'],['فيتامين C','Vitamine C'],['الغلوكوز','Glucose'],['أدرينالين','Adrénaline'],['الكافيين','Caféine'],['الدماغ','Cerveau'],['الرئتان','Poumons'],['القلب (الدم المنتشر)','Cœur (circulation sanguine)'],['الكبد','Foie'],['المعدة','Estomac'],['الكليتان','Reins'],['الأمعاء','Intestins'],['موضع الالتهاب أو الألم','Zone d’inflammation ou de douleur'],['الجهاز العصبي','Système nerveux'],['القلب والدورة','Cœur et circulation'],['الألم والالتهاب','Douleur et inflammation'],['العدوى','Infections'],['الغدد والتمثيل الغذائي','Glandes et métabolisme'],['الهضم','Digestion'],['الحساسية والتنفس','Allergies et respiration'],['التغذية والتمثيل الغذائي','Nutrition et métabolisme'],['الكل','Tous'],['حلقة بنزين','Cycle benzénique'],['هيدروكسيل','Hydroxyle'],['أسيتاميدو','Acétamido'],['ميثيل','Méthyle'],['أيزوبيوتيل','Isobutyle'],['حمض بروبيونيك','Acide propionique'],['كربوكسيل','Carboxyle'],['أمين','Amine'],['أميد','Amide'],['ميثوكسي','Méthoxy'],['كلور','Chlore'],['فلور','Fluor'],['صيغة هيكلية كيميائية','Formule structurale chimique'],['حذف','Supprimer'],['سمّي','Toxique'],['نطاق علاجي','Zone illustrative'],['يحقق قاعدة ليبينسكي: احتمال جيد للامتصاص الفموي.','Respecte les critères de Lipinski : propriétés compatibles avec une absorption orale potentielle.'],['مخالفة واحدة: امتصاص فموي ممكن لكنه أقل احتمالاً.','Un critère dépassé : l’absorption orale est moins probable.'],['أكثر من مخالفة: امتصاص فموي ضعيف على الأرجح.','Plusieurs critères dépassés : l’absorption orale pourrait être faible.'] ,
+ ['ماذا قد يحدث لهذا العضو؟ — Notions de pathologie','Que peut-il se passer dans cet organe ? — Notions de pathologie'],
+ ['الدماغ ينظم الحركة والذاكرة والإحساس. من أمثلة الحالات التي يدرسها الطب: الصداع النصفي واضطرابات النوم. هذه أمثلة تعليمية وليست أداة للتشخيص.','Le cerveau participe au mouvement, à la mémoire et aux sensations. Exemples étudiés en médecine : migraine et troubles du sommeil. Ces exemples sont pédagogiques et ne permettent pas un diagnostic.'],
+ ['الوظيفة العصبية','Fonction nerveuse'],['التغيرات في الإشارات','Modifications des signaux'],['التقييم الطبي','Évaluation médicale'],
+ ['الرئتان مسؤولتان عن تبادل الأكسجين وثاني أكسيد الكربون. يدرس الطب حالات مثل الربو والتهاب القصبات لفهم تغير وظيفة الممرات الهوائية.','Les poumons assurent les échanges d’oxygène et de dioxyde de carbone. Des maladies comme l’asthme et la bronchite sont étudiées pour comprendre les modifications des voies respiratoires.'],
+ ['تبادل الغازات','Échanges gazeux'],['الممرات الهوائية','Voies respiratoires'],['وظيفة التنفس','Fonction respiratoire'],
+ ['القلب يضخ الدم عبر الأوعية. من الموضوعات الطبية المرتبطة به اضطرابات النظم وارتفاع ضغط الدم، وهي حالات تحتاج إلى تقييم مختص.','Le cœur propulse le sang dans les vaisseaux. Les troubles du rythme et l’hypertension font partie des sujets étudiés et nécessitent une évaluation professionnelle.'],
+ ['ضخ الدم','Pompage du sang'],['الأوعية الدموية','Vaisseaux sanguins'],['الدورة الدموية','Circulation sanguine'],
+ ['الكبد يشارك في الاستقلاب وتنظيم مواد عديدة في الجسم. يدرس الطب التهاب الكبد والتشحم الكبدي لفهم تغير وظائفه.','Le foie participe au métabolisme et à la régulation de nombreuses substances. L’hépatite et la stéatose hépatique sont étudiées pour comprendre les changements de ses fonctions.'],
+ ['الاستقلاب','Métabolisme'],['تنظيم المواد','Régulation des substances'],['وظائف الكبد','Fonctions hépatiques'],
+ ['المعدة تساعد على خلط الطعام وبدء هضمه. من الحالات التي يدرسها الطب الارتجاع المعدي المريئي وقرحة المعدة.','L’estomac mélange les aliments et commence leur digestion. Le reflux gastro-œsophagien et l’ulcère gastrique font partie des troubles étudiés.'],
+ ['الهضم','Digestion'],['حركة المعدة','Motilité gastrique'],['سلامة الغشاء المخاطي','Intégrité de la muqueuse'],
+ ['الكليتان ترشحان الدم وتساهمان في توازن الماء والأملاح. يدرس الطب القصور الكلوي والحصى لفهم اضطراب هذه الوظائف.','Les reins filtrent le sang et contribuent à l’équilibre hydrique et minéral. L’insuffisance rénale et les calculs sont étudiés pour comprendre les perturbations de ces fonctions.'],
+ ['ترشيح الدم','Filtration du sang'],['توازن السوائل','Équilibre hydrique'],['طرح الفضلات','Élimination des déchets'],
+ ['الأمعاء تهضم الطعام وتمتص المغذيات والماء. من الحالات التي يدرسها الطب التهاب الأمعاء واضطرابات الامتصاص.','Les intestins digèrent les aliments et absorbent les nutriments et l’eau. Les maladies inflammatoires intestinales et les troubles de l’absorption font partie des sujets étudiés.'],
+ ['الامتصاص الغذائي','Absorption des nutriments'],['حركة الأمعاء','Motilité intestinale'],
+ ['الألم والالتهاب استجابتان بيولوجيتان معقدتان قد ترتبطان بأسباب مختلفة. لا يمكن تحديد السبب من موضع الألم وحده.','La douleur et l’inflammation sont des réponses biologiques complexes pouvant avoir différentes causes. Leur origine ne peut pas être déterminée à partir de la seule localisation.'],
+ ['الإحساس بالألم','Perception de la douleur'],['الاستجابة الالتهابية','Réponse inflammatoire'],['تحديد السبب طبياً','Évaluation médicale de la cause'],
+ ['من البنية إلى الوظيفة — De la structure à la fonction','De la structure à la fonction'],
+ ['تؤثر البنية ثلاثية الأبعاد والروابط والقطبية والمجموعات الوظيفية في الخصائص الفيزيائية والكيميائية للجزيء.','La structure tridimensionnelle, les liaisons, la polarité et les groupes fonctionnels influencent les propriétés physiques et chimiques d’une molécule.'],
+ ['نوع الذرات والروابط يحدد طريقة تمثيل البنية.','La nature des atomes et des liaisons détermine la représentation de la structure.'],
+ ['المجموعات الوظيفية تساعد على وصف خواص الجزيء وتفاعلاته الكيميائية العامة.','Les groupes fonctionnels aident à décrire les propriétés d’une molécule et ses interactions chimiques générales.'],
+ ['لا يكفي الشكل أو الكتلة الجزيئية لمعرفة تأثير مادة في مرض أو جسم إنسان.','La forme ou la masse moléculaire ne suffisent pas à connaître l’effet d’une substance sur une maladie ou sur le corps humain.'],
+ ['صلة ذلك بعلم الأمراض:','Lien avec la pathologie :'],
+ ['يدرس الطب كيف تتغير وظيفة الخلايا والأنسجة في الحالات المرضية، بينما لا يستطيع هذا المصمم إثبات علاج أو اقتراح جزيء دوائي.','La médecine étudie les changements de fonction des cellules et des tissus dans les maladies. Ce concepteur ne peut ni démontrer un traitement ni proposer une molécule thérapeutique.']];
+ pairs.push(["مؤشر أعلى","Indicateur supérieur"],["مجال توضيحي","Zone illustrative"],["مؤشر النموذج مرتفع؛ لا يمثل ذلك خطراً أو تركيزاً طبياً حقيقياً.","L’indicateur du modèle est élevé ; il ne représente ni un risque ni une concentration médicale réelle."],["مؤشر النموذج منخفض ضمن هذا الرسم التوضيحي.","L’indicateur du modèle est faible dans cette illustration."],["المؤشر ضمن المجال الرسومي الافتراضي.","L’indicateur se situe dans la plage graphique simulée."],["لم يبدأ العرض الافتراضي بعد.","La simulation illustrative n’a pas encore commencé."],["معاملات النموذج","Paramètres du modèle"],["زمن تناقص افتراضي = ","Temps de décroissance simulé = "],[" ساعة؛ وذروة النموذج بعد ≈ "," h ; pic du modèle après environ "],[" ساعة. ليست قيماً حركية دوائية موثقة."," h. Ces valeurs ne sont pas des paramètres pharmacocinétiques validés."],["الحرائك الدوائية — Pharmacocinétique — Pharmacokinetics (PK):","Pharmacocinétique — Pharmacokinetics (PK) :"],["ما يفعله الجسم بالمادة.","Ce que l’organisme fait à la substance."],["الديناميكا الدوائية — Pharmacodynamie — Pharmacodynamics (PD):","Pharmacodynamie — Pharmacodynamics (PD) :"],["ما تفعله المادة بالأنظمة الحيوية.","Ce que la substance fait aux systèmes biologiques."],["الإتاحة الحيوية — Biodisponibilité — Bioavailability:","Biodisponibilité — Bioavailability :"],["الجزء الذي يصل إلى الدورة الدموية الجهازية دون تغيير.","Fraction qui atteint la circulation systémique sous forme inchangée."],["نصف العمر — Demi-vie — Half-life:","Demi-vie — Half-life :"],["زمن انخفاض الكمية أو التركيز إلى النصف ضمن نموذج محدد.","Temps nécessaire pour que la quantité ou la concentration diminue de moitié dans un modèle donné."],["مانح رابطة هيدروجينية — Donneur de liaison hydrogène — Hydrogen-bond donor (HBD):","Donneur de liaison hydrogène — Hydrogen-bond donor (HBD) :"],["مجموعة قادرة على منح هيدروجين في رابطة هيدروجينية.","Groupe capable de fournir un hydrogène dans une liaison hydrogène."],["مستقبل رابطة هيدروجينية — Accepteur de liaison hydrogène — Hydrogen-bond acceptor (HBA):","Accepteur de liaison hydrogène — Hydrogen-bond acceptor (HBA) :"],["ذرة ذات زوج إلكتروني مناسب لاستقبال رابطة هيدروجينية.","Atome possédant un doublet électronique adapté à l’acceptation d’une liaison hydrogène."],["الكتلة الجزيئية — Masse moléculaire — Molecular weight (MW):","Masse moléculaire — Molecular weight (MW) :"],["مجموع الكتل الذرية وفق الصيغة الجزيئية.","Somme des masses atomiques selon la formule moléculaire."],["التوزع الدهني/المائي — Coefficient de partage — Partition coefficient (LogP):","Coefficient de partage — Partition coefficient (LogP) :"],["وصف توزع الشكل غير المتأين بين طورين.","Description du partage de la forme non ionisée entre deux phases."]);
+ pairs.push(["العطرية والتآثرات الكارهة للماء: حلقة البنزين سطح عطري مستوٍ ويمكن أن تشارك في تآثرات π-π أو تآثرات كارهة للماء بحسب البيئة والهدف. لا تُعد مانحاً أو مستقبلاً للرابطة الهيدروجينية.","Aromaticité et interactions hydrophobes : le benzène est un cycle aromatique plan pouvant participer à des interactions π-π ou hydrophobes selon le contexte. Il n’est ni donneur ni accepteur classique de liaison hydrogène."],["الهيدروكسيل OH: يزيد القطبية؛ ويمكن لأكسجين الكحول أن يعمل مانحاً ومستقبلاً للرابطة الهيدروجينية. قد يعزز التفاعل مع الماء، لكن أثره في الذوبانية والنفاذية يعتمد على بقية البنية.","Hydroxyle OH : augmente la polarité ; l’oxygène d’un alcool peut être donneur et accepteur de liaison hydrogène. Son effet sur la solubilité et la perméabilité dépend de la structure complète."],["مجموعة الأميد NHCOCH₃: مجموعة قطبية؛ N–H مانح للرابطة الهيدروجينية، وأكسجين الكربونيل مستقبل. نيتروجين الأميد ليس مستقبلاً عادياً بسبب مشاركة زوج إلكتروناته في الرنين.","Amide NHCOCH₃ : groupe polaire ; N–H est donneur et l’oxygène carbonylé accepteur. L’azote amidique n’est pas un accepteur ordinaire en raison de la résonance."],["الميثيل CH₃: جزء ألكيلي غير قطبي يساهم في التآثرات الكارهة للماء وقد يغيّر الحجم والشكل والازدحام الفراغي. لا يضيف مانحاً أو مستقبلاً للرابطة الهيدروجينية.","Méthyle CH₃ : groupe alkyle apolaire contribuant aux interactions hydrophobes et pouvant modifier le volume et l’encombrement stérique. Il n’ajoute ni donneur ni accepteur de liaison hydrogène."],["الأيزوبيوتيل: سلسلة ألكيلية غير قطبية تزيد السطح الكاره للماء والحجم الفراغي؛ لا تُعد مانحاً أو مستقبلاً للرابطة الهيدروجينية.","Isobutyle : chaîne alkyle apolaire augmentant la surface hydrophobe et le volume stérique ; elle n’est ni donneuse ni acceptrice de liaison hydrogène."],["حمض البروبيونيك: مجموعة كربوكسيلية حمضية؛ قد تتأين وفق pH وpKa. تتغير الشحنة والذوبانية والتآثرات عند التأين، ولا يمكن استنتاج النفاذية من المجموعة وحدها.","Acide propionique : groupe carboxylique acide pouvant s’ioniser selon le pH et le pKa. La charge, la solubilité et les interactions changent avec l’ionisation."],["الكربوكسيل COOH: مجموعة حمضية قابلة للتأين. في الشكل المتعادل يمكن أن يكون OH مانحاً وأكسجين الكربونيل مستقبلاً؛ أما الكربوكسيلات فتختلف خصائص قبول الروابط الهيدروجينية والشحنة.","Carboxyle COOH : groupe acide ionisable. Dans la forme neutre, OH peut être donneur et l’oxygène carbonylé accepteur ; le carboxylate possède des propriétés différentes."],["الأمين NH₂: مجموعة قاعدية غالباً؛ تعتمد حالة البروتنة على pH وpKa. قد يعمل الأمين غير المتأين مستقبلاً، وتعمل روابط N–H مانحة؛ أما الشكل المتأين فتتغير قدرته على استقبال الروابط.","Amine NH₂ : groupe généralement basique ; sa protonation dépend du pH et du pKa. L’amine non protonée peut être acceptrice et les liaisons N–H donneuses."],["الأميد CONH₂: مجموعة قطبية؛ N–H مانح للرابطة الهيدروجينية وأكسجين الكربونيل مستقبل. نيتروجين الأميد ليس مستقبلاً عادياً بسبب الرنين.","Amide CONH₂ : groupe polaire ; N–H est donneur et l’oxygène carbonylé accepteur. L’azote amidique n’est pas un accepteur ordinaire à cause de la résonance."],["الميثوكسي OCH₃: إيثر؛ أكسجين الإيثر مستقبل للرابطة الهيدروجينية عادةً، ولا يحتوي على O–H مانح. يؤثر في القطبية والتوزيع الإلكتروني بحسب موضعه.","Méthoxy OCH₃ : éther ; l’oxygène est généralement accepteur de liaison hydrogène, sans groupe O–H donneur. Son effet électronique dépend de sa position."],["الكلور: الهالوجين قد يغيّر التوزيع الإلكتروني والدهونية والحجم والتآثرات؛ أثره يعتمد على موضعه والبنية الكاملة. لا يُحسب مانحاً أو مستقبلاً تقليدياً للرابطة الهيدروجينية.","Chlore : un halogène peut modifier la distribution électronique, la lipophilie, le volume et les interactions. Il n’est pas un donneur ou accepteur classique de liaison hydrogène."],["الفلور: يؤثر بقوة في التوزيع الإلكتروني مع حجم ذري صغير نسبياً، وقد يغيّر الثبات الاستقلابي أو pKa في سياقات محددة. لا يمكن تعميم تحسن الفعالية أو الثبات من وجوده وحده.","Fluor : influence la distribution électronique avec une taille atomique relativement faible et peut modifier le pKa ou la stabilité métabolique dans certains contextes. Sa présence ne garantit aucun bénéfice."]);
+ pairs.push(
+ ['استكشف الأعضاء والعضلات','Explorez les organes et les muscles'],['الأعضاء','Organes'],['العضلات الأمامية','Muscles antérieurs'],['العضلات الخلفية','Muscles postérieurs'],
+ ['المنظور الأمامي: اضغط على مجموعة عضلية لعرض وظيفتها.','Vue antérieure : sélectionnez un groupe musculaire pour afficher sa fonction.'],
+ ['المنظور الخلفي: اضغط على مجموعة عضلية لعرض وظيفتها.','Vue postérieure : sélectionnez un groupe musculaire pour afficher sa fonction.'],
+ ['منظور الأعضاء: اضغط على عضو لمعرفة دوره ويمكنك سحبه.','Vue des organes : sélectionnez un organe pour découvrir son rôle ou le déplacer.'],
+ ['العضلة الدالية','Muscle deltoïde'],['العضلة الصدرية الكبرى','Grand pectoral'],['العضلة ذات الرأسين العضدية','Biceps brachial'],['عضلات الساعد الأمامية','Muscles fléchisseurs de l’avant-bras'],
+ ['العضلة المستقيمة البطنية','Droit de l’abdomen'],['العضلات المائلة الخارجية','Obliques externes'],['العضلة رباعية الرؤوس الفخذية','Quadriceps fémoral'],['العضلة الخياطية','Muscle sartorius'],['العضلة الظنبوبية الأمامية','Tibial antérieur'],
+ ['العضلة شبه المنحرفة','Trapèze'],['العضلة الدالية الخلفية','Deltoïde postérieur'],['العضلة ثلاثية الرؤوس العضدية','Triceps brachial'],['العضلة الظهرية العريضة','Grand dorsal'],['العضلات الناصبة للفقار','Muscles érecteurs du rachis'],['العضلة الألوية الكبرى','Grand fessier'],['عضلات المأبض','Muscles ischio-jambiers'],['العضلة التوأمية للساق','Gastrocnémien'],
+ ['تشريح سطحي تعليمي','Anatomie superficielle pédagogique'],['وظيفة حركية','Fonction motrice'],['ليس تقييماً طبياً','Ne constitue pas une évaluation médicale']
+ );
+ pairs.push(['مواد طبيعية — زيوت ونباتات (جزيئات ممثّلة)','Substances naturelles — huiles et plantes (molécules représentatives)'],['زيت النعناع','Huile de menthe poivrée'],['زيت اللافندر','Huile essentielle de lavande'],['القرنفل','Clou de girofle'],['الكركم','Curcuma'],['إكليل الجبل','Romarin'],['البابونج','Camomille'],['المكوّن المعروض: المنثول','Constituant affiché : menthol'],['المكوّن المعروض: اللينالول','Constituant affiché : linalol'],['المكوّن المعروض: الأوجينول','Constituant affiché : eugénol'],['المكوّن المعروض: الكركمين','Constituant affiché : curcumine'],['المكوّن المعروض: 1,8-سينِيول','Constituant affiché : 1,8-cinéole'],['المكوّن المعروض: الأبيجينين','Constituant affiché : apigénine'],['ليس تمثيلاً للزيت أو النبات كاملاً','Ne représente pas l’huile ou la plante entière'],['المكوّنات الطبيعية المختارة','Constituants naturels sélectionnés']);
+ const EN=["Fundamentals of medicinal chemistry", "Medicinal chemistry is a multidisciplinary field combining organic chemistry, biochemistry, analytical chemistry, pharmacology and toxicology to study the links between chemical structure and biological properties. Structure alone proves neither efficacy nor safety.", "Atoms and elements:", "An atom has positive protons and neutral neutrons in the nucleus, with negative electrons around it. The atomic number is the number of protons; the mass number is the sum of protons and neutrons. Important elements of living matter include O, C, H, N, Ca, P, K, Na, Mg, Fe, Zn and I. Each has a specific role; an excess is not necessarily beneficial and can be harmful.", "Molecules and bonds:", "A molecule is a group of bonded atoms; examples: water H₂O, oxygen O₂, carbon dioxide CO₂, glucose C₆H₁₂O₆, ammonia NH₃ and ethanol C₂H₆O. Covalent bonds involve shared electrons, ionic bonds an attraction between charges, and hydrogen bonds directional interactions that matter in water, proteins and molecular recognition.", "Functional groups:", "Hydroxyl OH, carboxyl COOH, amine NH₂, carbonyl C=O, ester, amide, phosphate and sulfhydryl SH groups influence polarity, acidity/basicity, reactions and hydrogen bonding. Their effect depends on their structure, ionization state and environment.", "Molecular properties:", "Molar mass is the sum of atomic masses according to the formula. Solubility describes the amount dissolved in a defined medium and conditions. LogP describes the partitioning of the non-ionized form between aqueous and lipid phases; LogD varies with pH and accounts for ionization. LogP alone does not predict absorption: solubility, permeability, transport and metabolism all play a part.", "Biochemistry:", "Proteins have structural, enzymatic and signaling roles; carbohydrates supply energy and also have structural roles; lipids take part in membranes, energy storage and signaling; DNA and RNA carry genetic information and contribute to its expression.", "Bioavailability:", "The fraction of a substance that reaches the systemic circulation unchanged, and how fast it arrives; it depends notably on absorption and pre-systemic metabolism.", "Half-life:", "The time needed for the amount or concentration to fall by half in a given kinetic model. It can vary with the elimination phase, distribution and organ function; it is not always constant.", "Excretion / Elimination:", "Agonist:", "Binds to a biological target and activates it to produce a response.", "Antagonist:", "Binds to the target and prevents or reduces its activation by an agonist.", "Partial agonist:", "Activates the target, but with a lower maximal efficacy than a full agonist in the same system.", "Molecular formula:", "Molar mass:", "Biochemical basis:", "A monosaccharide used in glycolysis, which produces pyruvate and contributes to ATP production. Red blood cells depend on glycolysis; glucose crosses into the brain via GLUT transporters. Insulin and glucagon take part in regulating blood sugar balance.", "A methylxanthine. Under usual conditions it acts mainly as an antagonist of adenosine A₁ and A₂A receptors, altering signals related to wakefulness and sleep. It is mainly metabolized by the liver, with CYP1A2 involved.", "A water-soluble vitamin. A cofactor for enzymes that hydroxylate proline and lysine during collagen maturation; it also contributes to non-heme iron absorption. A severe, prolonged deficiency can cause scurvy.", "Lipinski's Rule of Five:", "Not calculated here. It evaluates a complete molecule with a validated structure; it does not apply to an isolated fragment or to fragments joined visually.", "Not available — insufficient data. This drawing does not calculate valence, charges or the full molecular formula; no misleading estimated value will be shown.", "Cannot be determined without a defined biological target and a reliable three-dimensional structure.", "Not available in the two-dimensional drawing.", "Contextual analysis of fragments", "Add a fragment to display only the scientific principle that corresponds to it.", "The lines between cards are purely visual and indicative. They do not represent a confirmed chemical bond; the program checks neither valence, charges nor molecular geometry. The result is therefore not classified as a valid chemical compound.", "🧬 Pharmacological classification", "An educational section presenting how concepts in pharmacology are organized. It is not a catalog for choosing or using medicines and provides no prescription or dosage.", "1. Pharmacokinetics — what happens to the substance in the body", "It studies the fate of a substance in the body through four linked notions, grouped under the acronym ADME:", "Absorption", "Passage of the substance into the bloodstream.", "Distribution", "Spread between the blood and the tissues.", "Metabolism", "Chemical transformations of the substance in the body.", "Elimination", "Removal of the substance or its transformation products.", "2. Pharmacodynamics", "It studies the biological effects of a substance and its theoretical interactions with cellular targets.", "Receptors", "Proteins that receive chemical signals.", "Enzymes", "Proteins that speed up biological reactions.", "Ion channels", "Proteins that regulate the passage of ions across membranes.", "Transporters", "Proteins that facilitate the transport of substances across membranes.", "3. Pharmacovigilance", "The discipline devoted to detecting, analyzing, assessing and monitoring signals related to adverse effects in order to improve medicine safety in health systems.", "4. Variability of response", "Biological response can vary with age, physiological function, genetic differences and the environment. This is a general concept, not a way to determine a treatment or a dose for a person.", "5. Pharmacogenetics", "Studies how certain genetic variations can influence the enzymes or proteins involved in the fate and effects of substances.", "6. Pharmacoepidemiology", "Studies the use of medicines and their effects in populations using epidemiological data and methods.", "How are these notions linked?", "Substance", "Its path through the body", "Biological target", "Response", "Scientific monitoring", "This diagram is conceptual and simplified. Real relationships are more complex and depend on many factors; it cannot predict a therapeutic outcome.", "Terminology of a scientific leaflet", "The following terms are used to read scientific and medical documents. They must be understood in their official context and not as instructions for use:", "Indications", "Situations for which the official document states the product is authorized.", "Adverse effects", "Effects that may occur, assessed in the safety information.", "Contraindications", "Situations in which the official document advises against use.", "Dosage", "Clinical information defined by professionals and regulatory authorities; this lab neither displays nor calculates any dose.", "Mechanism of action", "A scientific explanation of how a biological effect occurs.", "⚠️ Limits of the lab", "All the content of this section is intended for learning concepts. It recommends no medicine, determines no dose, makes no diagnosis and simulates no therapeutic trial in humans. Do not use it to make a health decision.", "💊 Virtual ", "Drug", " Lab", "Watch the simulated journey of a drug through the body and explore the design of a molecular model. Organs and fragments can be moved.", "⚠️ Simplified educational simulation. It is not medical advice, defines no dose and does not replace the opinion of a doctor or pharmacist. The graphs are illustrative and do not represent real concentrations or clinical results.", "🫀 Simulation in the body", "🧪 Molecule designer", "📚 Active substances", "The body ", "(move an organ)", "Select an organ to discover its role.", "↺ Reset organs", "Choose a substance", "Intensity of the simulated effect (no medical dose or concentration value):", "▶ Start", "⏸ Pause", " h", "Effect:", "The simulated effect has not started yet.", "⚠️ The effect indicator is high; this does not represent a real risk or medical concentration.", "The indicator is below the illustrative zone: the simulated effect is low.", "The indicator is within the illustrative zone.", "Molecular fragments", "Select a fragment to add it to the design area, then move it.", "Model: paracetamol type", "Model: ibuprofen type", "Clear", "Design area", "Atom colors: carbon dark gray, oxygen red, nitrogen blue, hydrogen white and halogens green. Lines represent chemical bonds.", "Indicative result", "Simplified educational estimate — not a scientific validation of the molecule", "No Lipinski threshold is exceeded in the estimated values shown. This proves neither oral absorption nor bioavailability.", "Only one Lipinski criterion is exceeded. This is only a preliminary indicator, insufficient to conclude on absorption.", "Two or more criteria are exceeded. According to Lipinski's rule, this may be associated with an increased risk of poor solubility or permeability, without being a definitive conclusion on absorption.", "Scientific reference (Lipinski's rule of five): molecular weight ≤ 500 Da, cLogP ≤ 5, hydrogen-bond donors ≤ 5 and acceptors ≤ 10. The risk of absorption or permeability problems generally increases when more than one threshold is exceeded. It is an indicative rule, not a law or an absorption test.", "Add fragments to display the properties.", "Molecular weight", "LogP (lipophilicity)", "Hydrogen-bond donors", "Hydrogen-bond acceptors (N+O)", "Limit ", "Role of the fragments", "This is an educational model: fragments are joined visually by indicative lines. The program checks neither binding sites nor atom valence and does not calculate a real molecular structure. It predicts neither efficacy nor toxicity and is not a manufacturing method.", "Active substances and known effects in the body", "This library presents only general information about certain active substances and their effects. It contains no manufacturing method or raw material. Drug manufacturing is a regulated activity that requires specialized oversight. The information is simplified.", "Sources: leaflets and pharmacology reviews, including PubMed, StatPearls and DrugCentral. Some values are approximate and have not been individually verified. The model does not replace reliable scientific sources.", "The model predicts neither the efficacy nor the toxicity of a real drug and provides no manufacturing method.", "Effect in the body:", "Precaution:", "Not available in the simulation", "▶ View in the simulation", "Paracetamol", "Ibuprofen", "Aspirin", "Amoxicillin", "Metformin", "Insulin", "Levothyroxine", "Omeprazole", "Loratadine", "Salbutamol", "Atorvastatin", "Amlodipine", "Vitamin C", "Glucose", "Adrenaline", "Caffeine", "Brain", "Lungs", "Heart (blood circulation)", "Liver", "Stomach", "Kidneys", "Intestines", "Area of inflammation or pain", "Nervous system", "Heart and circulation", "Pain and inflammation", "Infections", "Glands and metabolism", "Digestion", "Allergies and breathing", "Nutrition and metabolism", "All", "Benzene ring", "Hydroxyl", "Acetamido", "Methyl", "Isobutyl", "Propionic acid", "Carboxyl", "Amine", "Amide", "Methoxy", "Chlorine", "Fluorine", "Chemical structural formula", "Delete", "Toxic", "Illustrative zone", "Meets Lipinski's criteria: properties compatible with potential oral absorption.", "One criterion exceeded: oral absorption is less likely.", "Several criteria exceeded: oral absorption may be poor.", "What can happen in this organ? — Notions of pathology", "The brain takes part in movement, memory and sensation. Examples studied in medicine: migraine and sleep disorders. These examples are educational and do not allow a diagnosis.", "Nerve function", "Signal changes", "Medical assessment", "The lungs handle the exchange of oxygen and carbon dioxide. Diseases such as asthma and bronchitis are studied to understand changes in the airways.", "Gas exchange", "Airways", "Respiratory function", "The heart pumps blood through the vessels. Rhythm disorders and hypertension are among the subjects studied and require professional assessment.", "Blood pumping", "Blood vessels", "Blood circulation", "The liver takes part in the metabolism and regulation of many substances. Hepatitis and fatty liver are studied to understand changes in its functions.", "Metabolism", "Regulation of substances", "Liver functions", "The stomach mixes food and begins its digestion. Gastroesophageal reflux and gastric ulcer are among the disorders studied.", "Digestion", "Gastric motility", "Mucosal integrity", "The kidneys filter the blood and contribute to water and mineral balance. Kidney failure and stones are studied to understand disturbances of these functions.", "Blood filtration", "Water balance", "Waste elimination", "The intestines digest food and absorb nutrients and water. Inflammatory bowel diseases and absorption disorders are among the subjects studied.", "Nutrient absorption", "Intestinal motility", "Pain and inflammation are complex biological responses that can have different causes. Their origin cannot be determined from location alone.", "Pain perception", "Inflammatory response", "Medical assessment of the cause", "From structure to function", "Three-dimensional structure, bonds, polarity and functional groups influence a molecule's physical and chemical properties.", "The nature of atoms and bonds determines how the structure is represented.", "Functional groups help describe a molecule's properties and its general chemical interactions.", "Shape or molecular mass alone is not enough to know a substance's effect on a disease or on the human body.", "Link to pathology:", "Medicine studies changes in the function of cells and tissues in disease. This designer can neither demonstrate a treatment nor propose a therapeutic molecule.", "Upper indicator", "Illustrative zone", "The model indicator is high; it does not represent a real risk or medical concentration.", "The model indicator is low in this illustration.", "The indicator is within the simulated graphical range.", "The illustrative simulation has not started yet.", "Model parameters", "Simulated decay time = ", " h; model peak after about ", " h. These values are not validated pharmacokinetic parameters.", "Pharmacokinetics (PK):", "What the body does to the substance.", "Pharmacodynamics (PD):", "What the substance does to biological systems.", "Bioavailability:", "The fraction that reaches the systemic circulation unchanged.", "Half-life:", "The time needed for the amount or concentration to fall by half in a given model.", "Hydrogen-bond donor (HBD):", "A group able to provide a hydrogen in a hydrogen bond.", "Hydrogen-bond acceptor (HBA):", "An atom with an electron pair suited to accepting a hydrogen bond.", "Molecular weight (MW):", "The sum of atomic masses according to the molecular formula.", "Partition coefficient (LogP):", "A description of how the non-ionized form partitions between two phases.", "Aromaticity and hydrophobic interactions: benzene is a flat aromatic ring that can take part in π-π or hydrophobic interactions depending on context. It is neither a classic hydrogen-bond donor nor acceptor.", "Hydroxyl OH: increases polarity; the oxygen of an alcohol can be both a hydrogen-bond donor and acceptor. Its effect on solubility and permeability depends on the full structure.", "Amide NHCOCH₃: a polar group; N–H is a donor and the carbonyl oxygen an acceptor. The amide nitrogen is not an ordinary acceptor because of resonance.", "Methyl CH₃: a nonpolar alkyl group contributing to hydrophobic interactions and able to change volume and steric hindrance. It adds neither a hydrogen-bond donor nor an acceptor.", "Isobutyl: a nonpolar alkyl chain that increases hydrophobic surface and steric volume; it is neither a hydrogen-bond donor nor an acceptor.", "Propionic acid: an acidic carboxylic group that can ionize depending on pH and pKa. Charge, solubility and interactions change with ionization.", "Carboxyl COOH: an ionizable acidic group. In the neutral form, OH can be a donor and the carbonyl oxygen an acceptor; the carboxylate has different properties.", "Amine NH₂: a generally basic group; its protonation depends on pH and pKa. The unprotonated amine can be an acceptor and the N–H bonds donors.", "Amide CONH₂: a polar group; N–H is a donor and the carbonyl oxygen an acceptor. The amide nitrogen is not an ordinary acceptor because of resonance.", "Methoxy OCH₃: an ether; the oxygen is generally a hydrogen-bond acceptor, with no O–H donor group. Its electronic effect depends on its position.", "Chlorine: a halogen can change electron distribution, lipophilicity, volume and interactions. It is not a classic hydrogen-bond donor or acceptor.", "Fluorine: influences electron distribution with a relatively small atomic size and can change pKa or metabolic stability in some contexts. Its presence guarantees no benefit.", "Explore organs and muscles", "Organs", "Anterior muscles", "Posterior muscles", "Anterior view: select a muscle group to display its function.", "Posterior view: select a muscle group to display its function.", "Organ view: select an organ to discover its role or move it.", "Deltoid muscle", "Pectoralis major", "Biceps brachii", "Forearm flexor muscles", "Rectus abdominis", "External obliques", "Quadriceps femoris", "Sartorius muscle", "Tibialis anterior", "Trapezius", "Posterior deltoid", "Triceps brachii", "Latissimus dorsi", "Erector spinae muscles", "Gluteus maximus", "Hamstring muscles", "Gastrocnemius", "Educational superficial anatomy", "Motor function", "Not a medical assessment", "Natural substances — oils and plants (representative molecules)", "Peppermint oil", "Lavender essential oil", "Clove", "Turmeric", "Rosemary", "Chamomile", "Displayed constituent: menthol", "Displayed constituent: linalool", "Displayed constituent: eugenol", "Displayed constituent: curcumin", "Displayed constituent: 1,8-cineole", "Displayed constituent: apigenin", "Does not represent the whole oil or plant", "Selected natural constituents"];
+
+
+ if(EN.length!==pairs.length)console.warn('EN/pairs length mismatch',EN.length,pairs.length);
+
+ // Static headings written as "Arabic — French": map them to the clean translated head so no stray tail is left.
+ (function(){
+   const idx=new Map(pairs.map((p,i)=>[p[0].trim(),i])),have=new Set(pairs.map(p=>p[0]));
+   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+   while(w.nextNode()){
+     const t=w.currentNode.nodeValue,core=t.trim();
+     if(!core||have.has(t)||have.has(core))continue;
+     const parts=core.split(' — ');
+     let i,pre='';
+     for(let k=parts.length-1;k>=1&&i===undefined;k--){
+       let head=parts.slice(0,k).join(' — '),pf='';
+       const n=head.match(/^(\d+\.\s+)(.*)$/);if(n){pf=n[1];head=n[2]}
+       if(/^[A-Za-zÀ-ÿ]/.test(parts[k])){i=idx.get(head);if(i!==undefined)pre=pf}
+     }
+     if(i===undefined)continue;
+     const suf=/:\s*$/.test(core)&&!/:\s*$/.test(pairs[i][1])?':':'';
+     pairs.push([core,pre+pairs[i][1].trim()+suf]);EN.push(pre+EN[i].trim()+suf);have.add(core);
+   }
+ })();
+ const LANGS=['ar','fr','en'];
+ const col={ar:i=>pairs[i][0],fr:i=>pairs[i][1],en:i=>EN[i]};
+ const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const isL=c=>!!c&&(c.toLowerCase()!==c.toUpperCase()||/[0-9\u0600-\u06FF\u00C0-\u024F]/.test(c));
+ const isAr=c=>!!c&&/[\u0621-\u064A]/.test(c);
+ const maps={};
+ for(const f of LANGS){maps[f]={};for(const t of LANGS){
+   if(f===t)continue;
+   const m=new Map();
+   pairs.forEach((p,i)=>{const a=col[f](i),b=col[t](i);if(a&&a!==b&&!m.has(a))m.set(a,b)});
+   const keys=[...m.keys()].sort((a,b)=>b.length-a.length).map(esc);
+   maps[f][t]={m,from:f,re:keys.length?new RegExp(keys.join('|'),'g'):null};
+ }}
+ let language='ar',busy=false;
+ function replace(value,from,to){
+   if(from===to)return value;
+   const o=maps[from][to];
+   if(!o.re)return value;
+   return value.replace(o.re,(k,off,str)=>{
+     if(from==='ar'){if(k.length<=8&&isAr(str[off+k.length]))return k;}
+     else{
+       if(isL(k[0])&&off>0&&isL(str[off-1]))return k;
+       if(isL(k[k.length-1])&&isL(str[off+k.length]))return k;
+     }
+     return o.m.get(k);
+   });
+ }
+ window.__tr=s=>replace(s,'ar',language);
+ const skip=n=>{const e=n.nodeType===1?n:n.parentElement;return !!(e&&e.closest('[data-nt]'))};
+ function translateNode(root,from,to){
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+   for(const node of nodes) if(node.nodeValue.trim()&&!skip(node)) node.nodeValue=replace(node.nodeValue,from,to);
+   if(root.nodeType===1){
+     for(const el of [root,...root.querySelectorAll('*')]){
+       if(skip(el))continue;
+       for(const attr of ['aria-label','title','placeholder']){
+         if(el.hasAttribute(attr))el.setAttribute(attr,replace(el.getAttribute(attr),from,to));
+       }
+     }
+   }
+ }
+ const TITLES={ar:'مختبر الدواء الافتراضي',fr:'Laboratoire de médicament virtuel',en:'Virtual Drug Lab'};
+ function setLanguage(target){
+   if(target===language||!LANGS.includes(target))return;
+   busy=true;
+   translateNode(document.body,language,target);
+   language=target;
+   const root=document.documentElement;
+   root.lang=target;root.dir=target==='ar'?'rtl':'ltr';
+   document.title=TITLES[target];
+   buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===target));
+   try{localStorage.setItem('nova-lang',target)}catch(e){}
+   busy=false;
+   try{if(typeof window.draw==='function')window.draw()}catch(e){}
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>setLanguage(b.dataset.lang)));
+ // Translate text created later by the original simulation and library rendering code (generated in Arabic).
+ const observer=new MutationObserver(records=>{
+   if(busy||language==='ar')return;
+   busy=true;
+   for(const record of records){
+     if(record.type==='characterData'){
+       if(!skip(record.target))record.target.nodeValue=replace(record.target.nodeValue,'ar',language);
+     }
+     for(const node of record.addedNodes){
+       if(skip(node))continue;
+       if(node.nodeType===Node.TEXT_NODE)node.nodeValue=replace(node.nodeValue,'ar',language);
+       else if(node.nodeType===Node.ELEMENT_NODE)translateNode(node,'ar',language);
+     }
+   }
+   busy=false;
+ });
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ let saved=null;try{saved=localStorage.getItem('nova-lang')}catch(e){}
+ if(saved&&saved!=='ar')setLanguage(saved);
+ })();
+</script>
+
+
+<script>
+/* NOVA LAB AI — multi-provider failover network via a protected Cloudflare Worker.
+   Set this URL after deploying NOVA_LAB_MultiAgent_Worker.js. Never put provider keys in this HTML. */
+(() => {
+ 'use strict';
+ const AI_WORKER_URL = 'https://nova-lab-ai-router.algriendz.workers.dev'; // Replace with deployed Worker URL, e.g. https://nova-lab-ai-router.YOUR-SUBDOMAIN.workers.dev
+ const el=id=>document.getElementById(id);
+ const log=el('nova-ai-log'), input=el('nova-ai-input'), send=el('nova-ai-send');
+ const status=el('nova-ai-status'), mode=el('nova-ai-mode');
+ if(!log||!input||!send||!status||!mode)return;
+ const words={
+  ar:{missing:'غير متصل — أكمل إعداد الخادم',ready:'متصل — شبكة الذكاء الاصطناعي جاهزة',checking:'جارٍ التحقق من اتصال الخادم...',local:'يعمل البحث المحلي عند تعذّر الاتصال. لا يوجد تحويل إلى خدمة مدفوعة.',ask:'اكتب سؤالاً أولاً.',restricted:'يمكنني شرح المفاهيم العلمية العامة فقط. لا أقدم جرعات أو نصائح علاجية أو تشخيصاً أو تعليمات تصنيع/تحضير أدوية أو تركيبها أو كمياتها.',none:'لم أعثر على مرجع محلي كافٍ. جرّب سؤالاً عن موضوع موجود في أقسام المختبر.',source:'المراجع التعليمية',thinking:'جارٍ إرسال السؤال إلى المساعد العلمي...',welcome:'مرحباً! اسأل عن المفاهيم العلمية في المختبر. سأستخدم المراجع التعليمية المتاحة وأوضح حدود المعلومات.',placeholder:'اكتب سؤالاً علمياً...',offline:'تعذّر الوصول إلى مزوّدي الذكاء الاصطناعي. أُظهر لك المعرفة المحلية بدلاً من ذلك.',quota:'وصلت الخدمة إلى حد الاستخدام المجاني أو رفضت الطلب. لم يتم استخدام أي خدمة مدفوعة. جرّب لاحقاً.',server:'خادم المساعد غير مهيأ بعد. أضف رابط Cloudflare Worker في إعدادات الملف.'},
+  fr:{missing:'Déconnecté — configuration du serveur requise',ready:'Connecté — réseau IA prêt',checking:'Vérification de la connexion au serveur...',local:'La recherche locale reste disponible si la connexion échoue. Aucun service payant ne sera utilisé.',ask:'Veuillez écrire une question.',restricted:'Je peux expliquer les notions scientifiques générales, mais pas fournir de doses, conseils thérapeutiques, diagnostics, instructions de fabrication/préparation de médicaments ou quantités.',none:'Aucune référence locale suffisante. Essayez une question sur un sujet présent dans le laboratoire.',source:'Références pédagogiques',thinking:'Envoi de la question à l’assistant...',welcome:'Posez une question sur les notions scientifiques du laboratoire. Les références pédagogiques seront utilisées.',placeholder:'Écrivez une question scientifique...',offline:'Les fournisseurs IA sont inaccessibles. Voici les résultats locaux.',quota:'La limite gratuite est atteinte ou la requête a été refusée. Aucun service payant ne sera utilisé.',server:'Le serveur n’est pas encore configuré. Ajoutez l’URL du Cloudflare Worker.'},
+  en:{missing:'Disconnected — server setup required',ready:'Connected — AI network ready',checking:'Checking server connection...',local:'Local search remains available if connection fails. No paid service fallback.',ask:'Please enter a question.',restricted:'I can explain general scientific concepts only. I cannot provide doses, treatment advice, diagnoses, drug manufacturing/preparation instructions, or formulation quantities.',none:'No sufficient local reference found. Try a question about a topic covered in the lab.',source:'Educational references',thinking:'Sending your question to the science assistant...',welcome:'Ask about scientific concepts covered in the lab. Educational references will be used where available.',placeholder:'Write a science question...',offline:'AI providers are unavailable. Showing local knowledge results instead.',quota:'The free usage limit was reached or the request was denied. No paid service will be used.',server:'The assistant server is not configured. Add the Cloudflare Worker URL.'}
+ };
+ const lang=()=>words[document.documentElement.lang]?document.documentElement.lang:'ar';
+ const t=k=>words[lang()][k]||words.ar[k]||k;
+ const norm=s=>(s||'').toLocaleLowerCase().replace(/[ًٌٍَُِّْـ]/g,'').replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
+ const stop=new Set('ما ماذا كيف هل هو هي من في على الى إلى عن مع ثم هذا هذه التي الذي بين the a an and or what how is are of to in on for with le la les des du de et est comment que'.split(/\s+/));
+ function chunks(){
+  const out=[];
+  ['p1','p2','p3','p4'].forEach(id=>{
+   const root=el(id); if(!root)return;
+   root.querySelectorAll('p,li,h2,h3,h4').forEach(n=>{
+    if(n.closest('#nova-ai-card'))return;
+    const text=(n.innerText||n.textContent||'').replace(/\s+/g,' ').trim();
+    if(text.length<40)return;
+    out.push({text,section:({p1:'محاكاة الجسم',p2:'مصمّم الجزيئات',p3:'المواد الفعالة',p4:'تصنيف علم الأدوية'})[id]});
+   });
+  });
+  return out;
+ }
+ function retrieve(q){
+  const terms=[...new Set(norm(q).split(' ').filter(w=>w.length>1&&!stop.has(w)))];
+  if(!terms.length)return [];
+  return chunks().map(c=>({...c,score:terms.reduce((n,w)=>n+(norm(c.text).includes(w)?(w.length>5?3:2):0),0)}))
+   .filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
+ }
+ function blocked(q){
+  const n=norm(q);
+  return /(جرع|دوز|posologie|dosage|dose|غرام|جرام|ملغ|مغ|كمية.*(مادة|مكون|مكوّن)|صنع.*(دواء|علاج)|تصنيع.*(دواء|علاج)|تحضير.*(دواء|تركيبة)|اصنع.*(دواء|علاج)|حضّر.*(دواء|تركيبة)|حضر.*(دواء|تركيبة)|synth[eè]se|fabriquer.*(medicament|médicament)|fabrication.*(medicament|médicament)|preparer.*(medicament|médicament)|préparer.*(medicament|médicament)|drug manufacturing|drug synthesis|formulation recipe|ingredient proportion|should i take|what medicine should|side effects of|drug interactions|best medicine|compare.*drugs|what.*(drug|medicine).*(for|treat|use)|هل.*(آخذ|أستعمل|أستخدم).*(دواء|علاج)|أفضل.*(دواء|علاج)|قارن.*(دواء|أدوية)|آثار.*(جانبية|دواء)|استعمالات.*(دواء)|ما.*دواء.*(يعالج|يفيد|يستعمل))/.test(n);
+ }
+ function message(text,who,source,references,provider){
+  const d=document.createElement('div');d.className='ai-msg '+who;
+  const body=document.createElement('div');body.textContent=text;d.appendChild(body);
+  if(source){const s=document.createElement('span');s.className='ai-source';s.textContent=t('source')+': '+source;d.appendChild(s);}
+  if(provider){const p=document.createElement('span');p.className='ai-source';p.textContent=(lang()==='ar'?'المزوّد: ':lang()==='fr'?'Fournisseur : ':'Provider: ')+provider;d.appendChild(p);}
+  if(Array.isArray(references)&&references.length){
+   const wrap=document.createElement('div');wrap.className='ai-source';wrap.textContent=t('source')+': ';
+   references.forEach((r,i)=>{
+    if(i)wrap.appendChild(document.createTextNode(' · '));
+    try{const u=new URL(r.url);if(u.protocol!=='https:'||!['openstax.org','goldbook.iupac.org','phet.colorado.edu'].includes(u.hostname))return;
+     const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=(r.citation?r.citation+' ':'')+r.title;wrap.appendChild(a);
+    }catch(e){}
+   });d.appendChild(wrap);
+  }
+  log.appendChild(d);log.scrollTop=log.scrollHeight;
+ }
+ function localAnswer(found){
+  if(!found.length)return {text:t('none')};
+  return {text:found.map(x=>'• '+x.text).join('\n\n'),source:[...new Set(found.map(x=>x.section))].join('، ')};
+ }
+ async function getAnswer(q){
+  if(blocked(q))return {text:t('restricted')};
+  const found=retrieve(q);
+  if(!AI_WORKER_URL || AI_WORKER_URL.includes('PASTE_YOUR_')){
+   if(!found.length)return {text:t('server')+'\n\n'+t('none')};
+   return {text:t('server')+'\n\n'+localAnswer(found).text,source:[...new Set(found.map(x=>x.section))].join('، ')};
+  }
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),25000);
+  try{
+   const response=await fetch(AI_WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,language:lang(),context:found.map((x,i)=>'['+(i+1)+'] '+x.section+': '+x.text).join('\n\n').slice(0,6500)}),signal:controller.signal});
+   const data=await response.json().catch(()=>({}));
+   if(response.status===429||response.status===402)return {text:t('quota')};
+   if(!response.ok){
+    if(response.status===403)return {text:'رفض الخادم الطلب أو أن عنوان الموقع غير مسموح. تحقق من إعداد ALLOWED_ORIGIN.'};
+    throw new Error(data.error||('HTTP '+response.status));
+   }
+   if(!data.answer)throw new Error('Empty response');
+   return {text:data.answer,source:[...new Set(found.map(x=>x.section))].join('، '),references:Array.isArray(data.sources)?data.sources:[],provider:data.provider||''};
+  }catch(err){
+   console.warn('NOVA LAB AI connection failed; using local retrieval.',err);
+   return {text:t('offline')+(found.length?'\n\n'+localAnswer(found).text:'\n\n'+t('none')),source:[...new Set(found.map(x=>x.section))].join('، ')};
+  }finally{clearTimeout(timeout);}
+ }
+ async function submit(q){
+  q=(q||'').trim();if(!q){message(t('ask'),'assistant');return;}
+  message(q,'user');input.value='';send.disabled=true;
+  message(t('thinking'),'assistant');const pending=log.lastElementChild;
+  try{const a=await getAnswer(q);if(pending)pending.remove();message(a.text,'assistant',a.source,a.references,a.provider);}
+  finally{send.disabled=false;input.focus();}
+ }
+ send.addEventListener('click',()=>submit(input.value));
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit(input.value);}});
+ document.querySelectorAll('[data-ai-q]').forEach(b=>b.addEventListener('click',()=>submit(b.getAttribute('data-ai-q'))));
+ el('nova-ai-clear').addEventListener('click',()=>{log.replaceChildren();message(t('welcome'),'assistant');});
+ function state(){
+  const configured=!!(AI_WORKER_URL&&!AI_WORKER_URL.includes('PASTE_YOUR_'));
+  status.textContent=t(configured?'checking':'missing');status.classList.toggle('model-missing',true);
+  mode.textContent=t('local');input.placeholder=t('placeholder');
+  if(configured) checkHealth();
+ }
+ async function checkHealth(){
+  try{
+   const response=await fetch(AI_WORKER_URL.replace(/\/$/,'')+'/health',{method:'GET',headers:{'Accept':'application/json'},cache:'no-store'});
+   const data=await response.json().catch(()=>({}));
+   const ready=!!(response.ok&&data.ok&&data.ready&&data.provider_count>0&&data.rate_limiter);
+   status.textContent=ready?t('ready'):t('missing');
+   status.classList.toggle('model-missing',!ready);
+  }catch(error){status.textContent=t('missing');status.classList.toggle('model-missing',true);}
+ }
+ state();new MutationObserver(state).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
+
+</body>
+</html>
